@@ -25,6 +25,9 @@ let captchaToken = '';
 let widgetId = null;
 let submitting = false;
 let submitted = false;
+let currentQuote = null;
+let quoteRequestId = 0;
+let quoteLoading = false;
 
 const form = $('bookingForm');
 const submitButton = form.querySelector(
@@ -122,8 +125,7 @@ async function loadPricing() {
       option.disabled = !item;
 
       if (item) {
-        option.textContent =
-          `${item.name} — ${money(item.price)}`;
+        option.textContent = item.name;
       }
     });
   });
