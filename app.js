@@ -469,16 +469,23 @@ form.addEventListener('submit', async e => {
   submitButton.textContent = 'Memproses...';
 
   try {
+    const { data: sessionData } =
+  await bookingClient.auth.getSession();
+
+const accessToken =
+  sessionData.session?.access_token;
 
     const response = await fetch(
       `${SUPABASE_URL}/functions/v1/public-booking`,
       {
         method: 'POST',
-
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: PUBLIC_KEY
-        },
+headers: {
+  'Content-Type': 'application/json',
+  apikey: PUBLIC_KEY,
+  ...(accessToken
+    ? { Authorization: `Bearer ${accessToken}` }
+    : {})
+},
 
         body: JSON.stringify({
           guest_name: name,
@@ -592,7 +599,52 @@ document.querySelectorAll('#mainNav a')
       );
     });
   });
+async function initOwnerTest() {
 
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  if (params.get('owner_test') !== '1') return;
+
+  const email = prompt('Email akun Owner:');
+  if (!email) return;
+
+  const password = prompt('Password akun Owner:');
+  if (!password) return;
+
+  const { error } =
+    await bookingClient.auth.signInWithPassword({
+      email: email.trim(),
+      password: password
+    });
+
+  if (error) {
+    alert('Login Owner gagal.');
+    return;
+  }
+
+  const { data, error: roleError } =
+    await bookingClient.rpc('is_website_owner');
+
+  if (roleError || data !== true) {
+    await bookingClient.auth.signOut({
+      scope: 'local'
+    });
+    alert('Akses khusus Owner.');
+    return;
+  }
+
+  alert('Login Owner berhasil.');
+
+  updateSummary();
+
+}
+bookingClient.auth.onAuthStateChange(() => {
+  setTimeout(() => {
+    updateSummary();
+  }, 0);
+});
 loadPricing();
 initCaptcha();
 updateSummary();
