@@ -26,11 +26,15 @@
 <section class="booking" id="booking"><div class="booking-intro"><p class="eyebrow">MAKE IT YOURS</p><h2>Your next stay<br><i>starts here.</i></h2><p>Pilih paket dan isi detail reservasi. Tim kami akan membantu mengonfirmasi ketersediaan unit dan harga.</p><div class="contact-line"><span>RESERVATION WHATSAPP</span><b>+62 895 2617 6668</b></div></div><form id="bookingForm" class="booking-form"><div class="form-title"><span>01 — RESERVATION DETAILS</span><small>* Wajib diisi</small></div>
 <label>Stay package <select id="package" required><option value="">Pilih paket menginap</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
 <div class="form-row"><label>Check-in date<input id="date" type="date" required></label><label>Check-in time<input id="time" type="time" required><small class="muted">Paket per malam: 14.00–02.00</small></label></div>
-<div class="form-row"><label>Number of guests<select id="guests"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option><option>4 orang</option></select></label><label>Room preference<select id="room"><option value="">Tidak ada preferensi</option><option>Unit terbaik tersedia</option></select></label></div>
+<div class="form-row"><label>Number of guests<select id="guests"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option></select></label><label>Room preference<select id="room"><option value="">Tidak ada preferensi</option><option>Unit terbaik tersedia</option></select></label></div>
 <label>Full name<input id="name" type="text" placeholder="Nama lengkap" required></label><label>WhatsApp number<input id="phone" type="tel" placeholder="08xxxxxxxxxx" required></label>
 <label>Additional notes <textarea id="notes" rows="2" placeholder="Permintaan khusus (opsional)"></textarea></label>
 <div class="booking-summary" id="bookingSummary" aria-live="polite"><div class="summary-title">RINGKASAN RESERVASI</div><div><span>Paket</span><b id="summaryPackage">Belum dipilih</b></div><div><span>Check-in</span><b id="summaryCheckin">Belum dipilih</b></div><div><span>Estimasi check-out</span><b id="summaryCheckout">Menunggu pilihan paket</b></div><p id="summaryNote">Pilih paket, tanggal, dan jam check-in untuk melihat ringkasan.</p></div>
 <button class="submit-btn" type="submit">Request reservation via WhatsApp <span>↗</span></button><p class="form-disclaimer">Permintaan ini belum merupakan konfirmasi reservasi. Pemesanan berlaku setelah ketersediaan, harga, dan ketentuan dikonfirmasi oleh tim kami.</p></form></section>
 <section class="closing"><p class="eyebrow">LEE ARDHIEEN URBAN RESIDENCE</p><h2>Make room for<br><i>a better stay.</i></h2><a class="gold-btn" href="#booking">Reserve your stay <span>→</span></a></section>
 </main><footer><a class="brand footer-brand" href="#home"><span class="brand-mark">LA</span><span><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span></a><span>© 2026 LEE ARDHIEEN URBAN RESIDENCE</span><span>A MEMBER OF PT. ARTHA ANGGARA GROUP</span></footer>
-<script src="app.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cms.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
