@@ -194,17 +194,21 @@ function getTimes() {
   return { start, end, p };
 }
 
-function updateSummary() {
+ async function updateSummary() {
+
+  const requestId = ++quoteRequestId;
+  const result = getTimes();
   const key = $('bookingPackage').value;
   const p = packages[key];
-  const result = getTimes();
+
+  currentQuote = null;
+  quoteLoading = false;
+  submitButton.disabled = true;
 
   $('sumPackage').textContent =
     p?.name || 'Belum dipilih';
 
-  priceValue.textContent = p
-    ? money(p.price)
-    : '—';
+  priceValue.textContent = '—';
 
   $('sumCheckin').textContent =
     result && !result.error
@@ -216,17 +220,96 @@ function updateSummary() {
       ? dateFmt(result.end)
       : 'Menunggu jadwal valid';
 
-  $('sumNotice').textContent =
-    result?.error ||
-    'Harga final dan ketersediaan diperiksa saat reservasi diajukan.';
+  if (submitted || submitting) return;
 
-  submitButton.disabled =
-    submitting ||
-    submitted ||
-    !result ||
-    !!result.error ||
-    !captchaToken;
-}
+  if (!result || result.error) {
+
+    $('sumNotice').textContent =
+      result?.error ||
+      'Pilih paket, tanggal dan jam check-in.';
+
+    return;
+  }
+
+  quoteLoading = true;
+
+  priceValue.textContent = 'Memeriksa...';
+
+  $('sumNotice').textContent =
+    'Memeriksa harga dan jadwal pemesanan...';
+
+  try {
+
+    const { data, error } =
+      await bookingClient.rpc(
+        'get_website_quote',
+        {
+          p_pricing_id: result.p.id,
+          p_check_in: result.start.toISOString()
+        }
+      );
+
+    if (requestId !== quoteRequestId) return;
+
+    if (error) throw error;
+
+    if (!data || data.available !== true) {
+
+      priceValue.textContent = 'Tidak tersedia';
+
+      $('sumNotice').textContent =
+        data?.message ||
+        'Paket tidak tersedia pada jadwal ini.';
+
+      return;
+    }
+
+    const total = Number(data.total_price);
+
+    if (!Number.isFinite(total) || total <= 0) {
+      throw new Error('Harga tidak valid');
+    }
+
+    currentQuote = data;
+
+    priceValue.textContent = money(total);
+
+    $('sumCheckin').textContent =
+      dateFmt(new Date(data.check_in));
+
+    $('sumCheckout').textContent =
+      dateFmt(new Date(data.check_out));
+
+    $('sumNotice').textContent =
+      'Tarif sesuai jadwal pilihan Anda. ' +
+      'Ketersediaan kamar diperiksa saat reservasi diajukan.';
+
+  } catch (error) {
+
+    if (requestId !== quoteRequestId) return;
+
+    currentQuote = null;
+
+    priceValue.textContent = '—';
+
+    $('sumNotice').textContent =
+      'Harga gagal dimuat. Silakan pilih ulang jadwal.';
+
+  } finally {
+
+    if (requestId === quoteRequestId) {
+
+      quoteLoading = false;
+
+      submitButton.disabled =
+        submitting ||
+        submitted ||
+        !currentQuote ||
+        !captchaToken;
+
+    }
+  }
+} 
 
 function initCaptcha(attempt = 0) {
 
@@ -331,7 +414,22 @@ form.addEventListener('submit', async e => {
     );
     return;
   }
+  if (
+    quoteLoading ||
+    !currentQuote ||
+    currentQuote.pricing_id !== result.p.id ||
+    Date.parse(currentQuote.check_in) !==
+      result.start.getTime()
+  ) {
+    showNotice(
+      'Harga belum terverifikasi. Silakan periksa kembali jadwal.'
+    );
+    updateSummary();
+    return;
+  }
 
+  const expectedPrice =
+    Number(currentQuote.total_price);
   const name = $('guestName').value.trim();
 
   const phone = $('guestPhone').value
@@ -388,6 +486,7 @@ form.addEventListener('submit', async e => {
           guest_count: guests,
           pricing_id: result.p.id,
           check_in: result.start.toISOString(),
+          expected_price: expectedPrice,
           notes: notes,
           turnstile_token: captchaToken
         })
