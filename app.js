@@ -648,3 +648,4 @@ bookingClient.auth.onAuthStateChange(() => {
 loadPricing();
 initCaptcha();
 updateSummary();
+initOwnerTest();
