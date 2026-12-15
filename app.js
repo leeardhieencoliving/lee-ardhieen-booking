@@ -652,10 +652,7 @@ initOwnerTest();
 /* WEBSITE GALLERY INTEGRATION */
 
 async function loadPublicWebsiteGallery() {
-  const firstTile = document.querySelector(
-    ".gallery-tile"
-  );
-
+  const firstTile = document.querySelector(".gallery-tile");
   if (!firstTile) return;
 
   const gallery = firstTile.parentElement;
@@ -669,6 +666,215 @@ async function loadPublicWebsiteGallery() {
       .order("is_cover", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
+
+    if (error) throw error;
+    if (!data || !data.length) return;
+
+    const groups = new Map();
+
+    data.forEach(photo => {
+      const key = photo.room_id ||
+        "general:" + (photo.title || "Galeri Umum");
+
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+
+      groups.get(key).push(photo);
+    });
+
+    const fragment = document.createDocumentFragment();
+
+    groups.forEach(photos => {
+      let current = 0;
+
+      const card = document.createElement("div");
+
+      Object.assign(card.style, {
+        background: "#211e1a",
+        border: "1px solid #51432d",
+        borderRadius: "14px",
+        overflow: "hidden",
+        minWidth: "0"
+      });
+
+      const frame = document.createElement("div");
+
+      Object.assign(frame.style, {
+        position: "relative",
+        aspectRatio: "4 / 3",
+        overflow: "hidden",
+        touchAction: "pan-y"
+      });
+
+      const image = document.createElement("img");
+      image.loading = "lazy";
+
+      Object.assign(image.style, {
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        display: "block",
+        cursor: "zoom-in"
+      });
+
+      const counter = document.createElement("div");
+
+      Object.assign(counter.style, {
+        position: "absolute",
+        top: "12px",
+        right: "12px",
+        background: "rgba(0,0,0,.7)",
+        color: "#fff",
+        padding: "6px 12px",
+        borderRadius: "20px",
+        fontSize: "12px"
+      });
+
+      function showPhoto() {
+        image.src = photos[current].image_url;
+        image.alt = photos[current].title || "Foto kamar";
+        counter.textContent =
+          (current + 1) + " / " + photos.length;
+      }
+
+      function movePhoto(step) {
+        current =
+          (current + step + photos.length) % photos.length;
+        showPhoto();
+      }
+
+      frame.appendChild(image);
+      frame.appendChild(counter);
+
+      if (photos.length > 1) {
+        [-1, 1].forEach(step => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = step === -1 ? "❮" : "❯";
+          button.setAttribute(
+            "aria-label",
+            step === -1 ? "Foto sebelumnya" : "Foto berikutnya"
+          );
+
+          Object.assign(button.style, {
+            position: "absolute",
+            top: "50%",
+            transform: "translateY(-50%)",
+            background: "rgba(0,0,0,.65)",
+            color: "#fff",
+            border: "none",
+            borderRadius: "50%",
+            width: "36px",
+            height: "36px",
+            cursor: "pointer",
+            zIndex: "3"
+          });
+
+          button.style[step === -1 ? "left" : "right"] = "10px";
+
+          button.onclick = () => movePhoto(step);
+
+          frame.appendChild(button);
+        });
+      }
+
+      let startX = 0;
+      let startY = 0;
+      let swiped = false;
+
+      frame.addEventListener("touchstart", e => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        swiped = false;
+      }, { passive: true });
+
+      frame.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          swiped = true;
+          movePhoto(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      image.onclick = () => {
+        if (swiped) {
+          swiped = false;
+          return;
+        }
+
+        window.open(
+          photos[current].image_url,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      };
+
+      const info = document.createElement("div");
+      info.style.padding = "18px";
+
+      const title = document.createElement("h3");
+      title.textContent = photos[0].title || "Galeri Kamar";
+      title.style.color = "#e4c17e";
+      title.style.margin = "0 0 8px";
+
+      const description = document.createElement("p");
+      description.textContent = photos.length + " foto";
+      description.style.color = "#aaa";
+      description.style.fontSize = "13px";
+
+      const book = document.createElement("a");
+      book.href = "#reservasi";
+      book.textContent = "Pesan Sekarang";
+
+      Object.assign(book.style, {
+        display: "block",
+        background: "#d4af69",
+        color: "#17130e",
+        padding: "12px",
+        borderRadius: "8px",
+        textAlign: "center",
+        textDecoration: "none",
+        fontWeight: "600",
+        marginTop: "14px"
+      });
+
+      info.appendChild(title);
+      info.appendChild(description);
+      info.appendChild(book);
+
+      card.appendChild(frame);
+      card.appendChild(info);
+
+      showPhoto();
+
+      fragment.appendChild(card);
+    });
+
+    Object.assign(gallery.style, {
+      display: "grid",
+      gridTemplateColumns:
+        "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+      gap: "20px"
+    });
+
+    gallery.replaceChildren(fragment);
+
+    document.querySelectorAll("p, small").forEach(el => {
+      if (el.textContent.trim().startsWith(
+        "Foto galeri saat ini bersifat ilustratif"
+      )) {
+        el.textContent =
+          "Katalog kamar Lee Ardhieen Urban Residence.";
+      }
+    });
+
+  } catch (error) {
+    console.error("Gallery error:", error);
+  }
+}
 
     if (error) throw error;
 
