@@ -649,238 +649,109 @@ loadPricing();
 initCaptcha();
 updateSummary();
 initOwnerTest();
-/* WEBSITE GALLERY INTEGRATION */
-
+/* WEBSITE GALLERY INTEGRATION — Luxury catalog */
 async function loadPublicWebsiteGallery() {
-  const firstTile = document.querySelector(".gallery-tile");
-  if (!firstTile) return;
-
-  const gallery = firstTile.parentElement;
-
+  const section = $('kamar');
+  const grid = section?.querySelector('.room-grid');
+  if (!grid) return;
+  const font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap';
+  document.head.append(font);
+  const css = document.createElement('style');
+  css.textContent = `
+  #kamar {font-family:Jost,Arial,sans-serif}
+  #kamar .section-head h2,#kamar .section-head h2 em {font:500 clamp(30px,4vw,42px)/1.15 Jost,Arial,sans-serif;letter-spacing:-.5px;font-style:normal}
+  #kamar .section-head>p {font-size:15px}
+  #kamar .room-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch}
+  #kamar .lux-card {background:var(--panel);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;min-width:0;border-radius:8px}
+  .lux-frame {position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y;background:var(--panel2)}
+  .lux-frame img {width:100%;height:100%;object-fit:cover;display:block}
+  .lux-arrow {position:absolute;top:50%;transform:translateY(-50%);border:0;background:#171513d9;color:var(--ivory);width:42px;height:42px;border-radius:50%;font-size:24px;cursor:pointer}
+  .lux-count {position:absolute;bottom:12px;right:12px;background:#171513d9;color:var(--ivory);padding:5px 12px;font-size:12px}
+  .lux-body {padding:24px;display:flex;flex-direction:column;flex:1;gap:14px}
+  .lux-body h3 {font:500 27px/1.2 Jost,Arial,sans-serif;margin:0;color:var(--ivory)}
+  .lux-meta,.lux-facilities {font-size:14px;color:var(--muted);line-height:1.6;margin:0}
+  .lux-facilities {display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;padding:14px 0;border-top:1px solid var(--line)}
+  .lux-facilities span:before {content:'✓ ';color:var(--gold)}
+  .lux-rate {margin-top:auto;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .lux-rate small {display:block;color:var(--muted);font-size:12px;line-height:1.5}
+  .lux-rate strong {display:block;color:var(--gold2);font:500 26px/1.25 Jost,Arial,sans-serif}
+  .lux-select {font:500 14px Jost,Arial,sans-serif;letter-spacing:1px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);padding:14px 22px;cursor:pointer;min-height:46px}
+  .lux-select:focus-visible,.lux-arrow:focus-visible {outline:2px solid var(--gold2);outline-offset:3px}
+  @media(max-width:720px){#kamar .room-grid{grid-template-columns:1fr;gap:22px}.lux-body{padding:20px}.lux-body h3{font-size:25px}.lux-select{width:100%}}
+  `;
+  document.head.append(css);
+  section.querySelector('.section-head h2').textContent = 'Temukan kamar Anda.';
+  section.querySelector('.section-head>p').textContent = 'Jelajahi foto asli kamar dan pilih preferensi menginap Anda.';
+  section.querySelector('.note')?.remove();
+  $('galeri')?.remove();
+  document.querySelectorAll('a[href="#galeri"]').forEach(a=>a.remove());
+  document.querySelector('.testimonial')?.remove();
+  ['quickGuests','guestCount'].forEach(id=>Array.from($(id).options).forEach(o=>{if(parseInt(o.value,10)>3 || o.value.includes('Lebih'))o.remove()}));
+  grid.textContent = 'Memuat katalog kamar…';
+  const pref = $('roomPreference');
+  pref.replaceChildren(new Option('Belum ada preferensi',''),new Option('Mohon rekomendasikan unit tersedia','Mohon rekomendasikan unit tersedia'));
   try {
-    const { data, error } = await bookingClient
-      .from("website_gallery")
-      .select("id,title,image_url,category,room_id,is_cover")
-      .eq("property_id", PROPERTY_ID)
-      .eq("is_active", true)
-      .order("is_cover", { ascending: false })
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true });
-
-    if (error) throw error;
-    if (!data || !data.length) return;
-
+    const [galleryResult, priceResult] = await Promise.all([
+      bookingClient.from('website_gallery').select('id,title,image_url,category,room_id,is_cover').eq('property_id',PROPERTY_ID).eq('is_active',true).order('is_cover',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:true}),
+      bookingClient.from('pricing').select('id,code,name,price,duration_hours,booking_mode').eq('property_id',PROPERTY_ID).eq('is_active',true).order('sort_order')
+    ]);
+    if(galleryResult.error) throw galleryResult.error;
     const groups = new Map();
-
-    data.forEach(photo => {
-      const key = photo.room_id ||
-        "general:" + (photo.title || "Galeri Umum");
-
-      if (!groups.has(key)) {
-        groups.set(key, []);
-      }
-
+    for(const photo of galleryResult.data || []) {
+      if(!photo.image_url) continue;
+      const key = photo.room_id || 'general:'+(photo.title || 'Galeri Umum');
+      if(!groups.has(key)) groups.set(key,[]);
       groups.get(key).push(photo);
-    });
-
+    }
+    const rates = (priceResult.error ? [] : priceResult.data || []).filter(p=>Number.isFinite(Number(p.price)) && Number(p.price)>0).sort((a,b)=>Number(a.price)-Number(b.price));
+    const lowest = rates[0];
     const fragment = document.createDocumentFragment();
-
-    groups.forEach(photos => {
-      let current = 0;
-
-      const card = document.createElement("div");
-
-      Object.assign(card.style, {
-        background: "#211e1a",
-        border: "1px solid #51432d",
-        borderRadius: "14px",
-        overflow: "hidden",
-        minWidth: "0"
-      });
-
-      const frame = document.createElement("div");
-
-      Object.assign(frame.style, {
-        position: "relative",
-        aspectRatio: "4 / 3",
-        overflow: "hidden",
-        touchAction: "pan-y"
-      });
-
-      const image = document.createElement("img");
-      image.loading = "lazy";
-
-      Object.assign(image.style, {
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        display: "block",
-        cursor: "zoom-in"
-      });
-
-      const counter = document.createElement("div");
-
-      Object.assign(counter.style, {
-        position: "absolute",
-        top: "12px",
-        right: "12px",
-        background: "rgba(0,0,0,.7)",
-        color: "#fff",
-        padding: "6px 12px",
-        borderRadius: "20px",
-        fontSize: "12px"
-      });
-
-      function showPhoto() {
-        image.src = photos[current].image_url;
-        image.alt = photos[current].title || "Foto kamar";
-        counter.textContent =
-          (current + 1) + " / " + photos.length;
+    for(const photos of groups.values()) {
+      const name = photos[0].title || 'Galeri Kamar';
+      const isRoom = Boolean(photos[0].room_id);
+      const card = document.createElement('article'); card.className='lux-card';
+      const frame = document.createElement('div'); frame.className='lux-frame';
+      const img = document.createElement('img'); img.loading='lazy'; img.decoding='async';
+      const count = document.createElement('span'); count.className='lux-count';
+      let current=0;
+      function show(){img.src=photos[current].image_url;img.alt=photos[current].title || name;count.textContent=`${current+1} / ${photos.length}`;}
+      function move(n){current=(current+n+photos.length)%photos.length;show();}
+      frame.append(img,count);
+      if(photos.length>1) for(const n of [-1,1]){
+        const b=document.createElement('button');b.type='button';b.className='lux-arrow';b.textContent=n<0?'‹':'›';b.style[n<0?'left':'right']='12px';b.setAttribute('aria-label',n<0?'Foto sebelumnya':'Foto berikutnya');b.onclick=()=>move(n);frame.append(b);
       }
-
-      function movePhoto(step) {
-        current =
-          (current + step + photos.length) % photos.length;
-        showPhoto();
-      }
-
-      frame.appendChild(image);
-      frame.appendChild(counter);
-
-      if (photos.length > 1) {
-        [-1, 1].forEach(step => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = step === -1 ? "❮" : "❯";
-          button.setAttribute(
-            "aria-label",
-            step === -1 ? "Foto sebelumnya" : "Foto berikutnya"
-          );
-
-          Object.assign(button.style, {
-            position: "absolute",
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "rgba(0,0,0,.65)",
-            color: "#fff",
-            border: "none",
-            borderRadius: "50%",
-            width: "36px",
-            height: "36px",
-            cursor: "pointer",
-            zIndex: "3"
-          });
-
-          button.style[step === -1 ? "left" : "right"] = "10px";
-
-          button.onclick = () => movePhoto(step);
-
-          frame.appendChild(button);
-        });
-      }
-
-      let startX = 0;
-      let startY = 0;
-      let swiped = false;
-
-      frame.addEventListener("touchstart", e => {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        swiped = false;
-      }, { passive: true });
-
-      frame.addEventListener("touchend", e => {
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-          swiped = true;
-          movePhoto(dx < 0 ? 1 : -1);
-        }
-      }, { passive: true });
-
-      image.onclick = () => {
-        if (swiped) {
-          swiped = false;
-          return;
-        }
-
-        window.open(
-          photos[current].image_url,
-          "_blank",
-          "noopener,noreferrer"
-        );
+      let x=0,y=0;
+      frame.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+      frame.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))move(dx<0?1:-1)},{passive:true});
+      show();
+      const body=document.createElement('div');body.className='lux-body';
+      const title=document.createElement('h3');title.textContent=name;
+      const meta=document.createElement('p');meta.className='lux-meta';meta.textContent=isRoom?'Preferensi unit · Kapasitas dikonfirmasi admin':'Galeri hunian · Unit dikonfirmasi admin';
+      const facilities=document.createElement('div');facilities.className='lux-facilities';
+      for(const item of ['Wi-Fi pribadi','Smart TV & Netflix','Balkon','Mini pantry','Water heater','Non-smoking room']){const s=document.createElement('span');s.textContent=item;facilities.append(s);}
+      const detail=document.createElement('p');detail.className='lux-meta';detail.textContent='Fasilitas sesuai unit. Merokok hanya di balkon.';
+      const rate=document.createElement('div');rate.className='lux-rate';
+      const price=document.createElement('div');
+      const label=document.createElement('small');label.textContent='Tarif dasar properti mulai dari';
+      const amount=document.createElement('strong');amount.textContent=lowest?money(Number(lowest.price)):'Cek tarif';
+      const terms=document.createElement('small');terms.textContent=lowest?`${lowest.name} · Tarif final sesuai jadwal`:'Pilih paket dan jadwal reservasi';
+      price.append(label,amount,terms);
+      const button=document.createElement('button');button.type='button';button.className='lux-select';button.textContent=isRoom?'PILIH KAMAR':'CEK RESERVASI';
+      if(isRoom&&!Array.from(pref.options).some(o=>o.value===name))pref.add(new Option(name,name));
+      button.onclick=()=>{
+        pref.value=isRoom?name:'';
+        if($('quickPackage').value)$('bookingPackage').value=$('quickPackage').value;
+        if($('quickDate').value)$('checkinDate').value=$('quickDate').value;
+        if($('quickTime').value)$('checkinTime').value=$('quickTime').value;
+        $('guestCount').value=$('quickGuests').value;
+        updateSummary();$('reservasi').scrollIntoView({behavior:'smooth'});
       };
-
-      const info = document.createElement("div");
-      info.style.padding = "18px";
-
-      const title = document.createElement("h3");
-      title.textContent = photos[0].title || "Galeri Kamar";
-      title.style.color = "#e4c17e";
-      title.style.margin = "0 0 8px";
-
-      const description = document.createElement("p");
-      description.textContent = photos.length + " foto";
-      description.style.color = "#aaa";
-      description.style.fontSize = "13px";
-
-      const book = document.createElement("a");
-      book.href = "#reservasi";
-      book.textContent = "Pesan Sekarang";
-
-      Object.assign(book.style, {
-        display: "block",
-        background: "#d4af69",
-        color: "#17130e",
-        padding: "12px",
-        borderRadius: "8px",
-        textAlign: "center",
-        textDecoration: "none",
-        fontWeight: "600",
-        marginTop: "14px"
-      });
-
-      info.appendChild(title);
-      info.appendChild(description);
-      info.appendChild(book);
-
-      card.appendChild(frame);
-      card.appendChild(info);
-
-      showPhoto();
-
-      fragment.appendChild(card);
-    });
-
-    Object.assign(gallery.style, {
-      display: "grid",
-      gridTemplateColumns:
-        "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-      gap: "20px"
-    });
-
-    gallery.replaceChildren(fragment);
-
-    document.querySelectorAll("p, small").forEach(el => {
-      if (el.textContent.trim().startsWith(
-        "Foto galeri saat ini bersifat ilustratif"
-      )) {
-        el.textContent =
-          "Katalog kamar Lee Ardhieen Urban Residence.";
-      }
-    });
-
-  } catch (error) {
-    console.error("Gallery error:", error);
-  }
+      rate.append(price,button);body.append(title,meta,facilities,detail,rate);card.append(frame,body);fragment.append(card);
+    }
+    grid.replaceChildren(fragment);
+    if(!groups.size)grid.textContent='Katalog belum tersedia. Silakan hubungi admin.';
+  } catch(error){console.error('Gallery error:',error);grid.textContent='Katalog gagal dimuat. Silakan muat ulang halaman atau hubungi admin.';}
 }
-
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    loadPublicWebsiteGallery
-  );
-} else {
-  loadPublicWebsiteGallery();
-}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadPublicWebsiteGallery);else loadPublicWebsiteGallery();
