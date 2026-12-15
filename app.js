@@ -18,6 +18,45 @@ const bookingClient = window.supabase.createClient(
   PUBLIC_KEY
 );
 
+async function loadWebsiteCMS() {
+  try {
+    const { data, error } = await bookingClient
+      .from('website_settings')
+      .select('logo_url, hero_image_url')
+      .eq('property_id', PROPERTY_ID)
+      .single();
+
+    if (error) throw error;
+
+    if (data.hero_image_url) {
+      const hero = document.querySelector('.hero-photo');
+      if (hero) {
+        hero.style.backgroundImage =
+          `url("${data.hero_image_url}")`;
+      }
+    }
+
+    if (data.logo_url) {
+      document.querySelectorAll('.monogram').forEach(el => {
+        const img = document.createElement('img');
+        img.src = data.logo_url;
+        img.alt = 'Lee Ardhieen';
+        img.style.cssText =
+          'width:48px;height:48px;object-fit:contain;';
+        el.replaceChildren(img);
+      });
+    }
+  } catch (error) {
+    console.error('CMS:', error);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadWebsiteCMS);
+} else {
+  loadWebsiteCMS();
+}
+
 const $ = id => document.getElementById(id);
 
 let packages = {};
