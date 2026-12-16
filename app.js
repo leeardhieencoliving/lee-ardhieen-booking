@@ -399,6 +399,31 @@ bookingForm.addEventListener('submit', async event => {
 
     submitButton.textContent = 'Reservasi Diajukan';
 
+const waMessage = [
+  '*FORM RESERVASI LEE ARDHIEEN*',
+  '',
+  'Kode Booking: ' + result.booking_code,
+  'Nama: ' + name,
+  'No. WhatsApp: ' + phone,
+  'Jumlah Tamu: ' + guestCount,
+  'Check-in: ' + schedule.start.toLocaleString('id-ID', {
+    timeZone: 'Asia/Jakarta'
+  }) + ' WIB',
+  'Catatan: ' + (notes || '-'),
+  '',
+  'Mohon konfirmasi paket, jadwal dan pembayaran reservasi saya.',
+  'Terima kasih.'
+].join('\n');
+
+const waButton = document.createElement('a');
+waButton.href = 'https://wa.me/6289526176668?text=' +
+  encodeURIComponent(waMessage);
+waButton.target = '_blank';
+waButton.rel = 'noopener noreferrer';
+waButton.textContent = 'Kirim Form Reservasi via WhatsApp';
+waButton.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
+submitButton.insertAdjacentElement('afterend', waButton);
+
   } catch {
     setNotice(
       'Status reservasi belum dapat dipastikan. ' +
