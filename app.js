@@ -568,20 +568,35 @@ headers: {
 
     const contact = document.createElement('a');
 
-    contact.href =
-      `https://wa.me/${WA_NUMBER}?text=` +
-      encodeURIComponent(
-        'Halo, saya ingin mengonfirmasi reservasi ' +
-        data.booking_code
-      );
+ const waMessage = [
+  '*FORM RESERVASI LEE ARDHIEEN*',
+  'Urban Residence - Yogyakarta',
+  '',
+  'Kode Booking: ' + data.booking_code,
+  'Nama Tamu: ' + name,
+  'WhatsApp: ' + phone,
+  'Paket: ' + result.p.name,
+  'Check-in: ' + dateFmt(result.start),
+  'Check-out: ' + dateFmt(result.end),
+  'Jumlah Tamu: ' + guests + ' orang',
+  'Total Harga: Rp' + Number(expectedPrice).toLocaleString('id-ID'),
+  'Status Pembayaran: Belum Dibayar',
+  'Catatan: ' + (notes || '-'),
+  '',
+  'Mohon konfirmasi jadwal reservasi saya.',
+  'Terima kasih.'
+].join('\n');
 
-    contact.target = '_blank';
-    contact.rel = 'noopener noreferrer';
-    contact.textContent = 'Hubungi Admin via WhatsApp';
-    contact.style.display = 'block';
-    contact.style.marginTop = '12px';
+contact.href = 'https://wa.me/6289526176668?text=' +
+  encodeURIComponent(waMessage);
 
-    notice.after(contact);
+contact.target = '_blank';
+contact.rel = 'noopener noreferrer';
+contact.textContent = 'Kirim Form Reservasi via WhatsApp';
+contact.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
+
+notice.after(contact);
+
 
   } catch {
 
