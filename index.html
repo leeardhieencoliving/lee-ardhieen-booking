@@ -7,6 +7,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+.stay-policy{grid-column:1/-1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(212,170,104,.045);color:var(--muted)}
+.stay-policy h3{font:600 12px/1.4 var(--sans);color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
+.stay-policy dl{display:grid;gap:9px;margin:0}
+.stay-policy dl>div{min-width:0}
+.stay-policy dt{font-weight:700;color:var(--ivory);font-size:12px;margin:0 0 3px}
+.stay-policy dd{margin:0;font-size:12px;line-height:1.55;overflow-wrap:break-word}
+.booking-bar .stay-policy dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.booking-form .stay-policy dl>div+div{border-top:1px solid var(--line);padding-top:8px}
+.booking-bar input,.booking-bar select,.booking-form input,.booking-form select,.booking-form textarea{box-sizing:border-box;max-width:100%;min-width:0;color-scheme:dark}
+.booking-bar input[type=date],.booking-bar input[type=time],.booking-form input[type=date],.booking-form input[type=time]{display:block;-webkit-appearance:none;appearance:none;min-height:40px}
+.booking-bar input::-webkit-date-and-time-value,.booking-form input::-webkit-date-and-time-value{min-width:0;text-align:left}
+.form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1050px){.booking-bar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.booking-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-bar .stay-policy dl{grid-template-columns:1fr;gap:8px}.stay-policy{padding:12px}.stay-policy dl>div+div{border-top:1px solid var(--line);padding-top:8px}}
+@media(max-width:390px){.form-row{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -29,6 +46,14 @@
   <label><span>Tanggal check-in</span><input id="quickDate" type="date"></label>
   <label><span>Jam check-in</span><input id="quickTime" type="time"></label>
   <label><span>Jumlah tamu</span><select id="quickGuests"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option><option>4 orang</option><option>Lebih dari 4 orang</option></select></label>
+  <aside class="stay-policy" aria-labelledby="quickStayPolicy">
+    <h3 id="quickStayPolicy">Ketentuan menginap</h3>
+    <dl>
+      <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
+      <div><dt>Per Malam</dt><dd>Check-in mulai pukul 14.00 hingga 02.00 WIB dini hari. Check-out maksimal pukul 12.00 WIB setelah malam menginap.</dd></div>
+      <div><dt>24 Jam</dt><dd>Durasi 24 jam dihitung sejak waktu kedatangan (check-in).</dd></div>
+    </dl>
+  </aside>
   <button class="gold-button" id="quickSearch">Cek & Pesan <b>⌕</b></button>
 </section>
 <section class="rooms section" id="kamar">
@@ -78,6 +103,14 @@
 <label>Nama lengkap<input id="guestName" required placeholder="Masukkan nama lengkap"></label>
 <div class="form-row"><label>Nomor WhatsApp<input id="guestPhone" type="tel" required placeholder="08xxxxxxxxxx"></label><label>Jumlah tamu<select id="guestCount"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option><option>4 orang</option><option>Lebih dari 4 orang</option></select></label></div>
 <label>Paket menginap<select id="bookingPackage" required><option value="">Pilih paket menginap</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
+  <aside class="stay-policy" aria-labelledby="reservationStayPolicy">
+    <h3 id="reservationStayPolicy">Ketentuan menginap</h3>
+    <dl>
+      <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
+      <div><dt>Per Malam</dt><dd>Check-in mulai pukul 14.00 hingga 02.00 WIB dini hari. Check-out maksimal pukul 12.00 WIB setelah malam menginap.</dd></div>
+      <div><dt>24 Jam</dt><dd>Durasi 24 jam dihitung sejak waktu kedatangan (check-in).</dd></div>
+    </dl>
+  </aside>
 <div class="form-row"><label>Tanggal check-in<input id="checkinDate" type="date" required></label><label>Jam check-in<input id="checkinTime" type="time" required></label></div>
 <label>Preferensi kamar<select id="roomPreference"><option>Belum ada preferensi</option><option>Studio Room</option><option>Studio Corner</option><option>Unit Pilihan</option><option>Mohon rekomendasikan unit tersedia</option></select></label>
 <label>Catatan tambahan<textarea id="guestNotes" rows="3" placeholder="Permintaan khusus (opsional)"></textarea></label>
