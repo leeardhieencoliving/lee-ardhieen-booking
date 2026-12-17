@@ -136,6 +136,46 @@ function showNotice(message, success = false) {
     : '#B45309';
 }
 
+function createTransferInstructions(code, total) {
+  const panel = document.createElement('section');
+  panel.id = 'transferInstructions';
+  panel.setAttribute('aria-label','Instruksi pembayaran transfer bank');
+  panel.style.cssText = 'padding:16px;margin:16px 0;border:1px solid #C6A76B;border-radius:10px;background:rgba(198,167,107,.08);';
+  const title = document.createElement('h3');
+  title.textContent = 'Pembayaran Transfer Bank';
+  const state = document.createElement('p');
+  state.textContent = 'Belum dibayar · Tunggu persetujuan admin sebelum melakukan transfer.';
+  const details = document.createElement('p');
+  details.style.whiteSpace = 'pre-line';
+  details.textContent = 'Kode reservasi: ' + code + '\nTotal tagihan: ' + money(total) + '\nBank BCA\nNomor rekening: 0378021688\na.n. PT ARTHA ANGGARA GROUP';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Salin nomor rekening';
+  btn.className = 'gold-button';
+  const msg = document.createElement('small');
+  msg.style.display = 'block';
+  msg.setAttribute('role','status');
+  btn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText('0378021688');
+      msg.textContent = 'Nomor rekening disalin.';
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(details);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      msg.textContent = 'Salin nomor rekening secara manual dari detail di atas.';
+    }
+  };
+  const caution = document.createElement('small');
+  caution.style.display = 'block';
+  caution.style.marginTop = '10px';
+  caution.textContent = 'Setelah admin menyetujui reservasi dan mengarahkan pembayaran, periksa nama penerima, lalu kirim bukti transfer beserta kode reservasi melalui WhatsApp. Pembayaran belum dinyatakan lunas sampai dana diterima di rekening PT dan diverifikasi.';
+  panel.append(title,state,details,btn,msg,caution);
+  return panel;
+}
+
 async function loadPricing() {
   const { data, error } = await bookingClient
     .from('pricing')
@@ -580,6 +620,7 @@ headers: {
   'Check-out: ' + dateFmt(result.end),
   'Jumlah Tamu: ' + guests + ' orang',
   'Total Harga: Rp' + Number(expectedPrice).toLocaleString('id-ID'),
+  'Metode Pembayaran: Transfer BCA ke rekening resmi PT',
   'Status Pembayaran: Belum Dibayar',
   'Catatan: ' + (notes || '-'),
   '',
@@ -595,7 +636,7 @@ contact.rel = 'noopener noreferrer';
 contact.textContent = 'Kirim Form Reservasi via WhatsApp';
 contact.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
 
-notice.after(contact);
+notice.after(createTransferInstructions(data.booking_code, expectedPrice), contact);
 
 
   } catch {
