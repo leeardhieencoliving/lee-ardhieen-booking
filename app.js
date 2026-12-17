@@ -172,7 +172,25 @@ function createTransferInstructions(code, total) {
   caution.style.display = 'block';
   caution.style.marginTop = '10px';
   caution.textContent = 'Setelah admin menyetujui reservasi dan mengarahkan pembayaran, periksa nama penerima, lalu kirim bukti transfer beserta kode reservasi melalui WhatsApp. Pembayaran belum dinyatakan lunas sampai dana diterima di rekening PT dan diverifikasi.';
-  panel.append(title,state,details,btn,msg,caution);
+  const proof = document.createElement('a');
+  proof.className = 'gold-button';
+  proof.style.cssText = 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin-top:14px;width:100%;padding:14px 12px;text-align:center;border-radius:8px;text-decoration:none;background:#128C7E;color:#fff;';
+  proof.textContent = 'Kirim Bukti Transfer via WhatsApp';
+  const proofText = [
+    '*BUKTI TRANSFER LEE ARDHIEEN*',
+    'Kode reservasi: ' + code,
+    'Total tagihan: ' + money(total),
+    'Nominal transfer: Rp [isi nominal yang ditransfer]',
+    '',
+    'Mohon verifikasi dana masuk ke rekening PT. Saya akan melampirkan foto bukti transfer.'
+  ].join('\n');
+  proof.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(proofText);
+  proof.target = '_blank';
+  proof.rel = 'noopener noreferrer';
+  const proofHelp = document.createElement('small');
+  proofHelp.style.cssText = 'display:block;margin-top:8px;';
+  proofHelp.textContent = 'Setelah reservasi disetujui dan transfer berhasil, tekan tombol ini, lalu lampirkan foto bukti transfer di WhatsApp sebelum mengirim. Jangan kirim PIN, OTP atau data login bank.';
+  panel.append(title,state,details,btn,msg,caution,proof,proofHelp);
   return panel;
 }
 
