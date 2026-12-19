@@ -572,13 +572,7 @@ form.addEventListener('submit', async e => {
     10
   );
 
-  const room = $('roomPreference').value;
-  const guestNotes = $('guestNotes').value.trim();
-
-  const notes = [
-    room ? `Preferensi kamar: ${room}` : '',
-    guestNotes
-  ].filter(Boolean).join('\n');
+  const notes = $('guestNotes').value.trim();
 
   if (
     name.length < 2 ||
@@ -814,15 +808,13 @@ async function loadPublicWebsiteGallery() {
   `;
   document.head.append(css);
   section.querySelector('.section-head h2').textContent = 'Temukan kamar Anda.';
-  section.querySelector('.section-head>p').textContent = 'Jelajahi foto asli kamar dan pilih preferensi menginap Anda.';
+  section.querySelector('.section-head>p').textContent = 'Jelajahi foto asli kamar. Unit transit ditentukan sesuai ketersediaan.';
   section.querySelector('.note')?.remove();
   $('galeri')?.remove();
   document.querySelectorAll('a[href="#galeri"]').forEach(a=>a.remove());
   document.querySelector('.testimonial')?.remove();
   ['quickGuests','guestCount'].forEach(id=>Array.from($(id).options).forEach(o=>{if(parseInt(o.value,10)>3 || o.value.includes('Lebih'))o.remove()}));
   grid.textContent = 'Memuat katalog kamar…';
-  const pref = $('roomPreference');
-  pref.replaceChildren(new Option('Belum ada preferensi',''),new Option('Mohon rekomendasikan unit tersedia','Mohon rekomendasikan unit tersedia'));
   try {
     const [galleryResult, priceResult] = await Promise.all([
       bookingClient.from('website_gallery').select('id,title,image_url,category,room_id,is_cover').eq('property_id',PROPERTY_ID).eq('is_active',true).order('is_cover',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:true}),
@@ -841,7 +833,7 @@ async function loadPublicWebsiteGallery() {
     const fragment = document.createDocumentFragment();
     for(const photos of groups.values()) {
       const name = photos[0].title || 'Galeri Kamar';
-      const isRoom = Boolean(photos[0].room_id);
+      
       const card = document.createElement('article'); card.className='lux-card';
       const frame = document.createElement('div'); frame.className='lux-frame';
       const img = document.createElement('img'); img.loading='lazy'; img.decoding='async';
@@ -859,7 +851,7 @@ async function loadPublicWebsiteGallery() {
       show();
       const body=document.createElement('div');body.className='lux-body';
       const title=document.createElement('h3');title.textContent=name;
-      const meta=document.createElement('p');meta.className='lux-meta';meta.textContent=isRoom?'Preferensi unit · Kapasitas dikonfirmasi admin':'Galeri hunian · Unit dikonfirmasi admin';
+      const meta=document.createElement('p');meta.className='lux-meta';meta.textContent='Galeri hunian · Unit dikonfirmasi admin';
       const facilities=document.createElement('div');facilities.className='lux-facilities';
       for(const item of ['Wi-Fi pribadi','Smart TV & Netflix','Balkon','Mini pantry','Water heater','Non-smoking room']){const s=document.createElement('span');s.textContent=item;facilities.append(s);}
       const detail=document.createElement('p');detail.className='lux-meta';detail.textContent='Fasilitas sesuai unit. Merokok hanya di balkon.';
@@ -869,10 +861,8 @@ async function loadPublicWebsiteGallery() {
       const amount=document.createElement('strong');amount.textContent=lowest?money(Number(lowest.price)):'Cek tarif';
       const terms=document.createElement('small');terms.textContent=lowest?`${lowest.name} · Tarif final sesuai jadwal`:'Pilih paket dan jadwal reservasi';
       price.append(label,amount,terms);
-      const button=document.createElement('button');button.type='button';button.className='lux-select';button.textContent=isRoom?'PILIH KAMAR':'CEK RESERVASI';
-      if(isRoom&&!Array.from(pref.options).some(o=>o.value===name))pref.add(new Option(name,name));
+      const button=document.createElement('button');button.type='button';button.className='lux-select';button.textContent='CEK RESERVASI';
       button.onclick=()=>{
-        pref.value=isRoom?name:'';
         if($('quickPackage').value)$('bookingPackage').value=$('quickPackage').value;
         if($('quickDate').value)$('checkinDate').value=$('quickDate').value;
         if($('quickTime').value)$('checkinTime').value=$('quickTime').value;
