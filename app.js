@@ -136,6 +136,40 @@ function showNotice(message, success = false) {
     : '#B45309';
 }
 
+
+function formatReservationWhatsApp({ code, name, start, end, pricing, total, notes }) {
+  const months = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+  const localParts = date => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date).map(({type,value}) => [type,value]));
+    return { day: Number(parts.day) + ' ' + months[Number(parts.month)-1] + ' ' + parts.year,
+      time: parts.hour + '.' + parts.minute };
+  };
+  const ci = localParts(start), co = localParts(end);
+  const duration = pricing.code === 'overnight' ? '1 malam' : Number(pricing.duration_hours) + ' jam';
+  const singleLine = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+  const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
+  return [
+    '*FORM BOOKING — MENUNGGU KONFIRMASI*',
+    'Kode: ' + singleLine(code),
+    '',
+    'Nama Lengkap : ' + singleLine(name),
+    'Tanggal : ' + ci.day,
+    'Check-in : ' + ci.time,
+    'Check-out : ' + co.time + (ci.day !== co.day ? ' (' + co.day + ')' : ''),
+    'Durasi : ' + duration,
+    'DP/Lunas : Rp0 (Belum dibayar)',
+    'Sisa Pembayaran : ' + rp(total),
+    ...(notes ? ['Catatan : ' + singleLine(notes)] : []),
+    '',
+    'BCA : 0378021688',
+    'a.n. PT ARTHA ANGGARA GROUP',
+    'Transfer setelah konfirmasi admin; kirim bukti transfer.'
+  ].join('\n');
+}
+
 function createTransferInstructions(code, total) {
   const panel = document.createElement('section');
   panel.id = 'transferInstructions';
@@ -626,28 +660,12 @@ headers: {
 
     const contact = document.createElement('a');
 
- const waMessage = [
-  '*FORM RESERVASI LEE ARDHIEEN*',
-  'Urban Residence - Yogyakarta',
-  '',
-  'Kode Booking: ' + data.booking_code,
-  'Nama Tamu: ' + name,
-  'WhatsApp: ' + phone,
-  'Paket: ' + result.p.name,
-  'Check-in: ' + dateFmt(result.start),
-  'Check-out: ' + dateFmt(result.end),
-  'Jumlah Tamu: ' + guests + ' orang',
-  'Total Harga: Rp' + Number(expectedPrice).toLocaleString('id-ID'),
-  'Metode Pembayaran: Transfer BCA ke rekening resmi PT',
-  'Status Pembayaran: Belum Dibayar',
-  'Catatan: ' + (notes || '-'),
-  '',
-  'Mohon konfirmasi jadwal reservasi saya.',
-  'Terima kasih.'
-].join('\n');
-
-contact.href = 'https://wa.me/6289526176668?text=' +
-  encodeURIComponent(waMessage);
+    const waMessage = formatReservationWhatsApp({
+      code: data.booking_code, name, start: result.start, end: result.end,
+      pricing: result.p, total: expectedPrice, notes
+    });
+    contact.href = 'https://wa.me/' + WA_NUMBER + '?text=' +
+      encodeURIComponent(waMessage);
 
 contact.target = '_blank';
 contact.rel = 'noopener noreferrer';
