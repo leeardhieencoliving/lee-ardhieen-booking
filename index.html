@@ -6,7 +6,7 @@
 <title>LEE ARDHIEEN URBAN RESIDENCE | Yogyakarta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-bookingfirst">
+<link rel="stylesheet" href="style.css?v=20261229-breakfast">
 <style>
 .stay-policy{grid-column:1/-1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(212,170,104,.045);color:var(--muted)}
 .stay-policy h3{font:600 12px/1.4 var(--sans);color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
@@ -46,6 +46,7 @@
 <div class="form-row"><label>Tanggal check-in<input id="checkinDate" type="date" required></label><label>Jam check-in<input id="checkinTime" type="time" required></label></div>
 
 <label>Jumlah tamu<select id="guestCount"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option></select></label>
+<label class="breakfast-option" for="breakfastOption"><input id="breakfastOption" type="checkbox"><span class="breakfast-description"><strong>Breakfast · 2 pax</strong><small>Opsional · Jadwal dikonfirmasi admin</small></span><strong class="breakfast-fee">+ Rp100.000</strong></label>
 <div class="summary"><b>RINGKASAN PERMINTAAN</b><div><span>Paket</span><strong id="sumPackage">Belum dipilih</strong></div><div><span>Check-in</span><strong id="sumCheckin">Belum dipilih</strong></div><div><span>Perkiraan check-out</span><strong id="sumCheckout">Menunggu pilihan</strong></div><small id="sumNotice">Pilih paket, tanggal, dan jam check-in.</small></div>
 
 <details class="stay-policy compact-policy"><summary>Ketentuan menginap</summary><dl>
@@ -117,5 +118,5 @@
 <footer class="footer"><a class="identity" href="#beranda"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span></a><p class="footer-member">Bagian dari PT. ARTHA ANGGARA GROUP</p><div class="footer-links"><a href="#kamar">Kamar</a><a href="#promo">Promo</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a></div><div class="footer-contact">Yogyakarta, Indonesia<br><a href="https://wa.me/6289526176668" target="_blank" rel="noopener">WhatsApp: 0895 2617 6668</a></div><small class="copyright">© 2026 LEE ARDHIEEN URBAN RESIDENCE. Seluruh hak cipta dilindungi.</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="app.js?v=20261229-bookingfirst"></script>
+<script src="app.js?v=20261229-breakfast"></script>
 </body></html>

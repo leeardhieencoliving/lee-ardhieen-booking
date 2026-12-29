@@ -108,7 +108,19 @@ priceValue.style.color = '#C6A76B';
 priceValue.style.margin = '8px 0';
 priceValue.textContent = '—';
 
-priceBox.append(priceLabel, priceValue);
+const BREAKFAST_FEE = 100000;
+const breakfastOption = $('breakfastOption');
+const priceBreakdown = document.createElement('small');
+priceBreakdown.className = 'price-breakdown';
+priceBox.append(priceLabel, priceValue, priceBreakdown);
+function displayBookingTotal() {
+  const base = Number(currentQuote?.total_price);
+  if (!Number.isFinite(base) || base <= 0) return;
+  const fee = breakfastOption.checked ? BREAKFAST_FEE : 0;
+  priceValue.textContent = money(base + fee);
+  priceBreakdown.textContent = fee ? 'Kamar ' + money(base) + ' + Breakfast 2 pax ' + money(fee) : '';
+}
+breakfastOption.addEventListener('change', displayBookingTotal);
 
 const availabilityBox = document.createElement('div');
 availabilityBox.className = 'availability-box';
@@ -160,7 +172,7 @@ function showNotice(message, success = false) {
 }
 
 
-function formatReservationWhatsApp({ code, name, start, end, pricing, total, notes }) {
+function formatReservationWhatsApp({ code, name, start, end, pricing, total, notes, breakfast = false }) {
   const months = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
   const localParts = date => {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
@@ -183,6 +195,7 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
     'Check-in : ' + ci.time,
     'Check-out : ' + co.time + (ci.day !== co.day ? ' (' + co.day + ')' : ''),
     'Durasi : ' + duration,
+    ...(breakfast ? ['Breakfast : 2 pax (+Rp100.000) — jadwal dikonfirmasi admin'] : []),
     'DP/Lunas : Rp0 (Belum dibayar)',
     'Sisa Pembayaran : ' + rp(total),
     ...(notes ? ['Catatan : ' + singleLine(notes)] : []),
@@ -193,7 +206,7 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
   ].join('\n');
 }
 
-function createTransferInstructions(code, total) {
+function createTransferInstructions(code, total, breakfast = false) {
   const make = (tag, className, content) => {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -219,6 +232,7 @@ function createTransferInstructions(code, total) {
     make('small', 'payment-code', 'Kode reservasi: ' + code)
   );
 
+  if (breakfast) amount.append(make('small', 'payment-code', 'Termasuk breakfast 2 pax · Rp100.000'));
   const account = make('div', 'payment-account');
   const bank = make('strong', 'payment-bank', 'BCA');
   const label = make('span', 'payment-label', 'NOMOR REKENING');
@@ -403,6 +417,7 @@ function getTimes() {
     p?.name || 'Belum dipilih';
 
   priceValue.textContent = '—';
+  priceBreakdown.textContent = '';
 
   $('sumCheckin').textContent =
     result && !result.error
@@ -470,7 +485,7 @@ function getTimes() {
     currentQuote = data;
     showAvailability(data.availability_status, data.availability_message || 'Kesiapan kamar dikonfirmasi oleh admin.');
 
-    priceValue.textContent = money(total);
+    displayBookingTotal();
 
     $('sumCheckin').textContent =
       dateFmt(new Date(data.check_in));
@@ -605,8 +620,8 @@ form.addEventListener('submit', async e => {
     return;
   }
 
-  const expectedPrice =
-    Number(currentQuote.total_price);
+  const breakfast = breakfastOption.checked;
+  const expectedPrice = Number(currentQuote.total_price) + (breakfast ? BREAKFAST_FEE : 0);
   const name = $('guestName').value.trim();
 
   const phone = $('guestPhone').value
@@ -636,6 +651,7 @@ form.addEventListener('submit', async e => {
   }
 
   submitting = true;
+  breakfastOption.disabled = true;
   submitButton.disabled = true;
   submitButton.textContent = 'Memproses...';
 
@@ -665,6 +681,7 @@ headers: {
           pricing_id: result.p.id,
           check_in: result.start.toISOString(),
           expected_price: expectedPrice,
+          breakfast,
           notes: notes,
           turnstile_token: captchaToken
         })
@@ -702,7 +719,7 @@ headers: {
 
     const waMessage = formatReservationWhatsApp({
       code: data.booking_code, name, start: result.start, end: result.end,
-      pricing: result.p, total: expectedPrice, notes
+      pricing: result.p, total: expectedPrice, notes, breakfast
     });
     contact.href = 'https://wa.me/' + WA_NUMBER + '?text=' +
       encodeURIComponent(waMessage);
@@ -713,7 +730,7 @@ contact.textContent = '1. Kirim Form Reservasi via WhatsApp';
 contact.setAttribute('aria-label', 'Kirim formulir reservasi ke admin melalui WhatsApp untuk konfirmasi');
 contact.className = 'payment-wa reservation-first-wa';
 
-notice.after(contact, createTransferInstructions(data.booking_code, expectedPrice));
+notice.after(contact, createTransferInstructions(data.booking_code, expectedPrice, breakfast));
     contact.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 
@@ -735,6 +752,7 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
     captchaToken = '';
 
     if (!submitted) {
+      breakfastOption.disabled = false;
 
       submitButton.textContent =
         'Ajukan Reservasi';
