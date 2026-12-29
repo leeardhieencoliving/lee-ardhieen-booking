@@ -92,7 +92,6 @@ const localDate = new Date(
 ).toISOString().slice(0, 10);
 
 $('checkinDate').min = localDate;
-$('quickDate').min = localDate;
 
 const priceBox = document.createElement('div');
 
@@ -311,7 +310,7 @@ async function loadPricing() {
   );
   renderPublicRateList(data);
 
-  ['bookingPackage', 'quickPackage'].forEach(id => {
+  ['bookingPackage'].forEach(id => {
     Array.from($(id).options).forEach(option => {
       if (!option.value) return;
 
@@ -568,27 +567,6 @@ function initCaptcha(attempt = 0) {
     'change',
     updateSummary
   );
-});
-
-$('quickSearch').addEventListener('click', () => {
-
-  $('bookingPackage').value =
-    $('quickPackage').value;
-
-  $('checkinDate').value =
-    $('quickDate').value;
-
-  $('checkinTime').value =
-    $('quickTime').value;
-
-  $('guestCount').value =
-    $('quickGuests').value;
-
-  updateSummary();
-
-  $('reservasi').scrollIntoView({
-    behavior: 'smooth'
-  });
 });
 
 form.addEventListener('submit', async e => {
@@ -880,7 +858,7 @@ async function loadPublicWebsiteGallery() {
   $('galeri')?.remove();
   document.querySelectorAll('a[href="#galeri"]').forEach(a=>a.remove());
   document.querySelector('.testimonial')?.remove();
-  ['quickGuests','guestCount'].forEach(id=>Array.from($(id).options).forEach(o=>{if(parseInt(o.value,10)>3 || o.value.includes('Lebih'))o.remove()}));
+  ['guestCount'].forEach(id=>Array.from($(id).options).forEach(o=>{if(parseInt(o.value,10)>3 || o.value.includes('Lebih'))o.remove()}));
   grid.textContent = 'Memuat katalog kamar…';
   try {
     const [galleryResult, priceResult] = await Promise.all([
@@ -930,11 +908,7 @@ async function loadPublicWebsiteGallery() {
       price.append(label,amount,terms);
       const button=document.createElement('button');button.type='button';button.className='lux-select';button.textContent='CEK RESERVASI';
       button.onclick=()=>{
-        if($('quickPackage').value)$('bookingPackage').value=$('quickPackage').value;
-        if($('quickDate').value)$('checkinDate').value=$('quickDate').value;
-        if($('quickTime').value)$('checkinTime').value=$('quickTime').value;
-        $('guestCount').value=$('quickGuests').value;
-        updateSummary();$('reservasi').scrollIntoView({behavior:'smooth'});
+        $('reservasi').scrollIntoView({behavior:'smooth'});
       };
       rate.append(price,button);body.append(title,meta,facilities,detail,rate);card.append(frame,body);fragment.append(card);
     }

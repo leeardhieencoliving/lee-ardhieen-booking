@@ -6,7 +6,7 @@
 <title>LEE ARDHIEEN URBAN RESIDENCE | Yogyakarta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-availability">
+<link rel="stylesheet" href="style.css?v=20261229-bookingfirst">
 <style>
 .stay-policy{grid-column:1/-1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(212,170,104,.045);color:var(--muted)}
 .stay-policy h3{font:600 12px/1.4 var(--sans);color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
@@ -29,17 +29,38 @@
 <header class="topbar">
   <a class="identity" href="#beranda" aria-label="Beranda Lee Ardhieen"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span><i></i><span class="member">Bagian dari<br><b>PT. ARTHA ANGGARA GROUP</b></span></a>
   <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav"><span id="navToggleIcon" aria-hidden="true">☰</span><span id="navToggleLabel">Menu</span></button>
-  <nav id="mainNav"><a class="active" href="#beranda">Beranda</a><a href="#kamar">Kamar</a><a href="#tarif" class="nav-rate">Lihat Tarif</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a><a href="#reservasi" class="nav-book">Reservasi</a></nav>
+  <nav id="mainNav"><a class="active" href="#beranda">Beranda</a><a href="#reservasi" class="nav-book">Reservasi</a><a href="#tarif" class="nav-rate">Lihat Tarif</a><a href="#kamar">Kamar</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a></nav>
   <a class="nav-cta" href="#reservasi">Pesan Sekarang</a>
 </header>
 <main>
-<section class="hero" id="beranda">
-  <div class="hero-photo" role="img" aria-label="Ilustrasi kamar hunian elegan"></div><div class="hero-shade"></div>
-  <div class="hero-copy"><p class="eyebrow">LEE ARDHIEEN URBAN RESIDENCE</p><h1>Menginap dengan elegan.<br><em>Nyaman tanpa batas.</em></h1><p class="lead">Hunian modern di Yogyakarta dengan kenyamanan, privasi, dan pilihan durasi menginap yang fleksibel.</p>
-    <div class="perks"><span>♧ &nbsp; Ramah hewan peliharaan*</span><span>◷ &nbsp; Durasi fleksibel</span><span>⌖ &nbsp; Yogyakarta</span></div>
-    <a class="gold-button" href="#tarif">Lihat Tarif &amp; Reservasi <b>→</b></a><small class="disclaimer">*Kebijakan hewan peliharaan mengikuti persetujuan pengelola.</small>
-  </div>
-  <div class="hero-caption"><b>01</b><span></span> RUANG UNTUK BERISTIRAHAT</div>
+<section class="hero direct-hero" id="beranda">
+  <div class="hero-photo" role="img" aria-label="Hunian Lee Ardhieen"></div><div class="hero-shade"></div>
+  <div class="hero-copy"><h1>Private urban stay.<br><em>Yogyakarta.</em></h1><p class="lead">Transit, per malam, dan 24 jam.</p></div>
+</section>
+<section class="reservation section reservation-first" id="reservasi">
+<div class="reservation-intro"><h2>Reservasi &amp; Pembayaran</h2><p>Pilih jadwal menginap. Pembayaran dilakukan setelah persetujuan admin.</p></div>
+<form class="booking-form" id="bookingForm">
+<div class="form-title"><b>JADWAL MENGINAP</b><span>* Wajib diisi</span></div>
+<label>Paket menginap<select id="bookingPackage" required><option value="">Pilih paket menginap</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
+
+<div class="form-row"><label>Tanggal check-in<input id="checkinDate" type="date" required></label><label>Jam check-in<input id="checkinTime" type="time" required></label></div>
+
+<label>Jumlah tamu<select id="guestCount"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option></select></label>
+<div class="summary"><b>RINGKASAN PERMINTAAN</b><div><span>Paket</span><strong id="sumPackage">Belum dipilih</strong></div><div><span>Check-in</span><strong id="sumCheckin">Belum dipilih</strong></div><div><span>Perkiraan check-out</span><strong id="sumCheckout">Menunggu pilihan</strong></div><small id="sumNotice">Pilih paket, tanggal, dan jam check-in.</small></div>
+
+<details class="stay-policy compact-policy"><summary>Ketentuan menginap</summary><dl>
+      <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
+      <div><dt>Per Malam</dt><dd>Check-in mulai pukul 14.00 hingga 02.00 WIB dini hari. Check-out maksimal pukul 12.00 WIB setelah malam menginap.</dd></div>
+      <div><dt>24 Jam</dt><dd>Durasi 24 jam dihitung sejak waktu kedatangan (check-in).</dd></div>
+    </dl></details>
+<div class="form-title guest-section-title"><b>DATA TAMU</b></div>
+<div class="form-row"><label>Nama lengkap<input id="guestName" required placeholder="Masukkan nama lengkap" autocomplete="name"></label><label>Nomor WhatsApp<input id="guestPhone" type="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel"></label></div>
+<label>Catatan tambahan<textarea id="guestNotes" rows="3" placeholder="Catatan tambahan (opsional)"></textarea></label>
+
+<button class="gold-button submit-button" type="submit">Ajukan Reservasi</button>
+<small class="legal">Reservasi berlaku setelah disetujui admin. Jangan transfer sebelum menerima konfirmasi.</small>
+</form>
+<div class="booking-contact">Butuh bantuan? <a href="https://wa.me/6289526176668" target="_blank" rel="noopener">Hubungi admin WhatsApp</a></div>
 </section>
 <section class="public-rates" id="tarif" aria-labelledby="ratesTitle">
   <div class="rates-heading">
@@ -48,21 +69,6 @@
   </div>
   <div id="publicRateList" class="rates-list" aria-live="polite"><p class="rate-empty">Memuat tarif...</p></div>
   <div class="rates-footer"><p>Tarif final mengikuti tanggal dan jam reservasi.</p><a class="gold-button rate-cta" href="#reservasi">Cek Tarif &amp; Reservasi <b>→</b></a></div>
-</section>
-<section class="booking-bar" aria-label="Pencarian reservasi">
-  <label><span>Paket menginap</span><select id="quickPackage"><option value="">Semua paket</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
-  <label><span>Tanggal check-in</span><input id="quickDate" type="date"></label>
-  <label><span>Jam check-in</span><input id="quickTime" type="time"></label>
-  <label><span>Jumlah tamu</span><select id="quickGuests"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option><option>4 orang</option><option>Lebih dari 4 orang</option></select></label>
-  <aside class="stay-policy" aria-labelledby="quickStayPolicy">
-    <h3 id="quickStayPolicy">Ketentuan menginap</h3>
-    <dl>
-      <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
-      <div><dt>Per Malam</dt><dd>Check-in mulai pukul 14.00 hingga 02.00 WIB dini hari. Check-out maksimal pukul 12.00 WIB setelah malam menginap.</dd></div>
-      <div><dt>24 Jam</dt><dd>Durasi 24 jam dihitung sejak waktu kedatangan (check-in).</dd></div>
-    </dl>
-  </aside>
-  <button class="gold-button" id="quickSearch">Cek & Pesan <b>⌕</b></button>
 </section>
 <section class="rooms section" id="kamar">
   <div class="section-head"><div><p class="eyebrow">PILIHAN KAMAR</p><h2>Temukan ruang <em>favorit Anda.</em></h2></div><p>Jelajahi pilihan hunian Lee Ardhieen. Detail unit, ketersediaan, dan tarif akan dikonfirmasi oleh tim reservasi.</p></div>
@@ -106,28 +112,10 @@
   <div class="gallery-grid"><div class="gallery-tile gallery1"><span>RUANG ISTIRAHAT</span></div><div class="gallery-tile gallery2"><span>DETAIL INTERIOR</span></div><div class="gallery-tile gallery3"><span>SUASANA HUNIAN</span></div><div class="gallery-tile gallery4"><span>KENYAMANAN</span></div></div><p class="note">Foto galeri saat ini bersifat ilustratif. Gunakan foto properti asli untuk publikasi final.</p>
 </section>
 <section class="testimonial section"><div class="testimonial-title"><p class="eyebrow">PENGALAMAN TAMU</p><h2>Setiap kunjungan<br><em>punya cerita.</em></h2></div><div class="testimonial-card"><span class="quote-mark">“</span><p>Ruang untuk menampilkan ulasan dan pengalaman tamu Lee Ardhieen Urban Residence.</p><small>ULASAN PELANGGAN — AKAN DIPERBARUI</small></div></section>
-<section class="reservation section" id="reservasi"><div class="reservation-intro"><p class="eyebrow">RESERVASI</p><h2>Rencanakan kunjungan<br><em>Anda bersama kami.</em></h2><p>Isi detail perjalanan Anda. Tim reservasi akan memeriksa ketersediaan unit, memberikan tarif, dan menghubungi Anda untuk konfirmasi.</p><div class="contact"><small>WHATSAPP RESERVASI</small><b>0895 2617 6668</b><a href="https://wa.me/6289526176668" target="_blank" rel="noopener">Hubungi tim reservasi ↗</a></div></div>
-<form class="booking-form" id="bookingForm"><div class="form-title"><b>FORMULIR RESERVASI</b><span>* Wajib diisi</span></div>
-<label>Nama lengkap<input id="guestName" required placeholder="Masukkan nama lengkap"></label>
-<div class="form-row"><label>Nomor WhatsApp<input id="guestPhone" type="tel" required placeholder="08xxxxxxxxxx"></label><label>Jumlah tamu<select id="guestCount"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option><option>4 orang</option><option>Lebih dari 4 orang</option></select></label></div>
-<label>Paket menginap<select id="bookingPackage" required><option value="">Pilih paket menginap</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
-  <aside class="stay-policy" aria-labelledby="reservationStayPolicy">
-    <h3 id="reservationStayPolicy">Ketentuan menginap</h3>
-    <dl>
-      <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
-      <div><dt>Per Malam</dt><dd>Check-in mulai pukul 14.00 hingga 02.00 WIB dini hari. Check-out maksimal pukul 12.00 WIB setelah malam menginap.</dd></div>
-      <div><dt>24 Jam</dt><dd>Durasi 24 jam dihitung sejak waktu kedatangan (check-in).</dd></div>
-    </dl>
-  </aside>
-<div class="form-row"><label>Tanggal check-in<input id="checkinDate" type="date" required></label><label>Jam check-in<input id="checkinTime" type="time" required></label></div>
-<label>Catatan tambahan<textarea id="guestNotes" rows="3" placeholder="Catatan tambahan (opsional)"></textarea></label>
-<div class="summary"><b>RINGKASAN PERMINTAAN</b><div><span>Paket</span><strong id="sumPackage">Belum dipilih</strong></div><div><span>Check-in</span><strong id="sumCheckin">Belum dipilih</strong></div><div><span>Perkiraan check-out</span><strong id="sumCheckout">Menunggu pilihan</strong></div><small id="sumNotice">Pilih paket, tanggal, dan jam check-in.</small></div>
-<button class="gold-button submit-button" type="submit">Kirim Permintaan via WhatsApp <b>↗</b></button><small class="legal">Permintaan ini belum menjadi konfirmasi reservasi. Pemesanan berlaku setelah ketersediaan, tarif, dan ketentuan disetujui tim Lee Ardhieen.</small>
-</form></section>
 <section class="closing"><p class="eyebrow">LEE ARDHIEEN URBAN RESIDENCE</p><h2>Temukan kenyamanan<br><em>dalam setiap perjalanan.</em></h2><a class="gold-button" href="#reservasi">Mulai Reservasi <b>→</b></a></section>
 </main>
 <footer class="footer"><a class="identity" href="#beranda"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span></a><p class="footer-member">Bagian dari PT. ARTHA ANGGARA GROUP</p><div class="footer-links"><a href="#kamar">Kamar</a><a href="#promo">Promo</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a></div><div class="footer-contact">Yogyakarta, Indonesia<br><a href="https://wa.me/6289526176668" target="_blank" rel="noopener">WhatsApp: 0895 2617 6668</a></div><small class="copyright">© 2026 LEE ARDHIEEN URBAN RESIDENCE. Seluruh hak cipta dilindungi.</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="app.js?v=20261229-availability"></script>
+<script src="app.js?v=20261229-bookingfirst"></script>
 </body></html>
