@@ -329,7 +329,8 @@ async function refreshFlashSale() {
   const mk=(tag,txt,style)=>{const el=document.createElement(tag);el.textContent=txt;el.style.cssText=style||'';return el};
   const title=mk('h2',flashOffer.name,'font-family:Georgia,serif;color:#f0cc8b;font-size:29px;margin:0 0 8px');
   const price=mk('div',money(flashOffer.price),'font-size:38px;font-weight:700;color:#f0cc8b;line-height:1.15');
-  const detail=mk('p','Menginap hingga '+dateFmt(new Date(flashOffer.checkout_at))+' • Kuota promo tersisa '+flashOffer.remaining,'margin:12px 0;color:#eee3d0');
+  const detail=mk('p','Menginap hingga '+dateFmt(new Date(flashOffer.checkout_at)) ,'margin:12px 0;color:#eee3d0');
+  const urgency=mk('p',Number(flashOffer.remaining)===1?'TERSISA 1 KAMAR PROMO — PESAN SEKARANG':'KUOTA PROMO TERBATAS — PESAN SEKARANG','font-size:15px;font-weight:800;letter-spacing:.04em;color:#f0cc8b;margin:10px 0');
   const cutoff=mk('p','Pemesanan sebelum '+dateFmt(new Date(flashOffer.ends_at)),'font-size:13px;color:#d4aa68;margin:8px 0');
   const btn=mk('button','PESAN PROMO SEKARANG','width:100%;max-width:460px;padding:15px;background:#d4aa68;color:#171513;border:0;border-radius:8px;font-weight:800;cursor:pointer;margin-top:12px');btn.type='button';
   btn.onclick=()=>{
@@ -341,7 +342,10 @@ async function refreshFlashSale() {
     $('checkinDate').value=local.slice(0,10);$('checkinTime').value=local.slice(11,16);
     select.value='flash_midnight';updateSummary();form.scrollIntoView({behavior:'smooth',block:'start'});
   };
-  banner.append(title,price,detail,cutoff,btn,mk('p','Khusus website. Tunggu konfirmasi admin sebelum pembayaran.','font-size:12px;color:#b9b0a3;margin:12px 0 0'));
+  const wa=mk('a','Tanya Promo via WhatsApp','display:block;width:100%;max-width:460px;box-sizing:border-box;padding:12px;margin:10px auto 0;border:1px solid #d4aa68;border-radius:8px;color:#f0cc8b;text-decoration:none;font-weight:700;text-align:center');
+  wa.href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent('Halo Admin Lee Ardhieen, saya ingin menanyakan ketersediaan '+flashOffer.name+' dan penawaran lainnya.');
+  wa.target='_blank';wa.rel='noopener noreferrer';
+  banner.append(title,price,urgency,detail,cutoff,btn,wa,mk('p','Reservasi menunggu konfirmasi admin sebelum pembayaran.','font-size:12px;color:#b9b0a3;margin:12px 0 0'));
   if(select.value==='flash_midnight' && old && (old.price!==flashOffer.price || old.checkout_at!==flashOffer.checkout_at || old.ends_at!==flashOffer.ends_at)) updateSummary();
 }
 
