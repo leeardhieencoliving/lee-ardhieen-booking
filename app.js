@@ -664,9 +664,11 @@ headers: {
 contact.target = '_blank';
 contact.rel = 'noopener noreferrer';
 contact.textContent = 'Kirim Form Reservasi via WhatsApp';
+contact.setAttribute('aria-label', 'Kirim formulir reservasi ke admin melalui WhatsApp untuk konfirmasi');
 contact.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
 
-notice.after(createTransferInstructions(data.booking_code, expectedPrice), contact);
+notice.after(contact, createTransferInstructions(data.booking_code, expectedPrice));
+    contact.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 
   } catch {
