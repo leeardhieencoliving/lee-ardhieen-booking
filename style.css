@@ -2,3 +2,27 @@
 @media(max-width:1050px){.topbar{padding:0 3%}.identity{min-width:260px}.member,.identity>i{display:none}nav{gap:17px}.booking-bar{margin-left:3%;margin-right:3%;grid-template-columns:1fr 1fr 1fr 1fr}.booking-bar .gold-button{grid-column:1/-1}.facility-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:720px){.topbar{height:66px}.identity{min-width:0}.monogram{font-size:36px}.brand b{font-size:11px}.brand small{font-size:7px}.nav-toggle{display:block;margin-left:auto}.topbar nav{display:none;position:absolute;top:65px;left:0;right:0;background:#141210;padding:18px 6%;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid var(--line)}.topbar nav.open{display:flex}.topbar nav a{padding:12px 0;border-bottom:1px solid var(--line)}.nav-cta{padding:10px 12px;font-size:10px;margin-left:12px}.hero{min-height:560px;align-items:flex-end}.hero-photo{inset:0;background-position:58% center}.hero-shade{background:linear-gradient(0deg,#171513 0%,rgba(23,21,19,.92) 28%,rgba(23,21,19,.25) 75%),linear-gradient(90deg,rgba(23,21,19,.5),transparent)}.hero-copy{width:100%;margin:0;padding:220px 7% 65px}.hero h1{font-size:39px}.lead{font-size:12px}.perks{gap:12px;font-size:9px}.hero-caption{display:none}.booking-bar{margin:-24px 4% 0;padding:14px;grid-template-columns:1fr 1fr;gap:12px}.booking-bar .gold-button{grid-column:1/-1}.section{padding:55px 5%}.section-head{display:block}.section-head>p{margin-top:14px}.room-grid,.promo-grid{grid-template-columns:1fr}.room-img{height:220px}.promo-card{min-height:0}.facility-grid{grid-template-columns:repeat(2,1fr)}.gallery-grid{grid-template-columns:1fr 1fr}.gallery-tile{height:145px}.testimonial{grid-template-columns:1fr;gap:22px}.reservation{grid-template-columns:1fr;gap:30px}.booking-form{padding:18px}.footer{grid-template-columns:1fr 1fr;padding:32px 5% 18px}.footer .identity{grid-column:1/-1}.footer-member{grid-column:1/-1}.copyright{grid-column:1/-1}}
 @media(max-width:390px){.nav-cta{font-size:0;gap:0;padding:11px}.nav-cta:first-letter{font-size:13px}.form-row{grid-template-columns:1fr}.hero h1{font-size:34px}.gallery-grid{gap:8px}.gallery-tile{height:125px}}
+
+/* Reservation and payment: high-contrast, mobile-first */
+.payment-card{background:#171614;border:2px solid #d4aa68;border-radius:14px;padding:18px;display:grid;gap:14px;margin:2px 0 8px;min-width:0;color:#f3eee5}
+.payment-card .payment-title{font:700 17px/1.35 var(--sans);letter-spacing:0;margin:0;color:#f3eee5}
+.payment-warning{padding:13px;border:1px solid #d9a34e;border-left:4px solid #e7b765;border-radius:8px;background:#392b18;color:#ffe3ad}
+.payment-warning strong{display:block;font-size:14px;letter-spacing:.04em}
+.payment-warning p{font-size:13px;line-height:1.55;margin:5px 0 0;color:#fff0cf}
+.payment-total{padding:15px;background:#30261a;border:1px solid #8b6b40;border-radius:10px;display:grid;gap:5px;min-width:0}
+.payment-label{font-size:11px;letter-spacing:.08em;color:#e8d6ba;font-weight:700}
+.payment-amount{display:block;font-size:clamp(24px,6vw,36px);line-height:1.2;font-variant-numeric:tabular-nums;color:#f6d28f;overflow-wrap:anywhere}
+.payment-code{font-size:12px;color:#d7cec0;overflow-wrap:anywhere}
+.payment-account{background:#f5efe3;color:#201a13;padding:15px;border-radius:10px;display:grid;gap:6px;min-width:0}
+.payment-bank{font-size:21px;color:#174d90;font-weight:800;margin-bottom:4px}
+.payment-account .payment-label{color:#52483a}
+.payment-number{font-size:clamp(23px,5.5vw,30px);line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#161513;overflow-wrap:anywhere;user-select:all}
+.payment-owner{font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.payment-copy{width:100%;border:0;border-radius:8px;padding:12px;min-height:46px;background:#222b35;color:white;font-weight:700;font-size:14px;cursor:pointer;margin-top:8px}
+.payment-feedback{font-size:12px;color:#1c654e}.payment-feedback:empty{display:none}
+.payment-wa{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;background:#087a60;color:#fff;padding:13px 12px;border-radius:9px;text-align:center;line-height:1.4;font-size:14px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.payment-wa:focus-visible,.payment-copy:focus-visible{outline:3px solid #d4aa68;outline-offset:3px}
+.reservation-first-wa{background:#087a60;margin:0;scroll-margin-top:88px}
+.payment-proof-title{border-top:1px solid #5c4b36;padding-top:14px}
+.payment-card .payment-help{font-size:12px;line-height:1.6;color:#e1d9cd;margin:0}
+@media(max-width:390px){.payment-card{padding:12px;gap:11px}.payment-account,.payment-total{padding:11px}.payment-wa{font-size:13px}}

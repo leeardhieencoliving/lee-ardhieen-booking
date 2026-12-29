@@ -171,23 +171,39 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
 }
 
 function createTransferInstructions(code, total) {
-  const panel = document.createElement('section');
+  const make = (tag, className, content) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (content != null) el.textContent = content;
+    return el;
+  };
+  const panel = make('section', 'payment-card');
   panel.id = 'transferInstructions';
-  panel.setAttribute('aria-label','Instruksi pembayaran transfer bank');
-  panel.style.cssText = 'padding:16px;margin:16px 0;border:1px solid #C6A76B;border-radius:10px;background:rgba(198,167,107,.08);';
-  const title = document.createElement('h3');
-  title.textContent = 'Pembayaran Transfer Bank';
-  const state = document.createElement('p');
-  state.textContent = 'Belum dibayar · Tunggu persetujuan admin sebelum melakukan transfer.';
-  const details = document.createElement('p');
-  details.style.whiteSpace = 'pre-line';
-  details.textContent = 'Kode reservasi: ' + code + '\nTotal tagihan: ' + money(total) + '\nBank BCA\nNomor rekening: 0378021688\na.n. PT ARTHA ANGGARA GROUP';
-  const btn = document.createElement('button');
+  panel.setAttribute('aria-labelledby', 'paymentTitle');
+
+  const title = make('h3', 'payment-title', '2. Pembayaran Transfer Bank');
+  title.id = 'paymentTitle';
+  const state = make('div', 'payment-warning');
+  state.append(
+    make('strong', '', 'JANGAN TRANSFER DULU'),
+    make('p', '', 'Tunggu konfirmasi ketersediaan kamar dan instruksi pembayaran dari admin melalui WhatsApp.')
+  );
+
+  const amount = make('div', 'payment-total');
+  amount.append(
+    make('span', 'payment-label', 'TOTAL TAGIHAN'),
+    make('strong', 'payment-amount', money(total)),
+    make('small', 'payment-code', 'Kode reservasi: ' + code)
+  );
+
+  const account = make('div', 'payment-account');
+  const bank = make('strong', 'payment-bank', 'BCA');
+  const label = make('span', 'payment-label', 'NOMOR REKENING');
+  const number = make('strong', 'payment-number', '0378021688');
+  const owner = make('span', 'payment-owner', 'a.n. PT ARTHA ANGGARA GROUP');
+  const btn = make('button', 'payment-copy', 'Salin nomor rekening');
   btn.type = 'button';
-  btn.textContent = 'Salin nomor rekening';
-  btn.className = 'gold-button';
-  const msg = document.createElement('small');
-  msg.style.display = 'block';
+  const msg = make('small', 'payment-feedback');
   msg.setAttribute('role','status');
   btn.onclick = async () => {
     try {
@@ -196,20 +212,17 @@ function createTransferInstructions(code, total) {
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
-      range.selectNodeContents(details);
+      range.selectNodeContents(number);
       selection?.removeAllRanges();
       selection?.addRange(range);
-      msg.textContent = 'Salin nomor rekening secara manual dari detail di atas.';
+      msg.textContent = 'Salin nomor rekening secara manual.';
     }
   };
-  const caution = document.createElement('small');
-  caution.style.display = 'block';
-  caution.style.marginTop = '10px';
-  caution.textContent = 'Setelah admin menyetujui reservasi dan mengarahkan pembayaran, periksa nama penerima, lalu kirim bukti transfer beserta kode reservasi melalui WhatsApp. Pembayaran belum dinyatakan lunas sampai dana diterima di rekening PT dan diverifikasi.';
-  const proof = document.createElement('a');
-  proof.className = 'gold-button';
-  proof.style.cssText = 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin-top:14px;width:100%;padding:14px 12px;text-align:center;border-radius:8px;text-decoration:none;background:#128C7E;color:#fff;';
-  proof.textContent = 'Kirim Bukti Transfer via WhatsApp';
+  account.append(bank,label,number,owner,btn,msg);
+
+  const proofTitle = make('h3', 'payment-title payment-proof-title', '3. Kirim Bukti Pembayaran');
+  const proofHelp = make('p', 'payment-help', 'Setelah admin menyetujui reservasi dan Anda sudah transfer, kirim foto bukti pembayaran melalui WhatsApp.');
+  const proof = make('a', 'payment-wa', 'Kirim Bukti Transfer via WhatsApp');
   const proofText = [
     '*BUKTI TRANSFER LEE ARDHIEEN*',
     'Kode reservasi: ' + code,
@@ -221,10 +234,8 @@ function createTransferInstructions(code, total) {
   proof.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(proofText);
   proof.target = '_blank';
   proof.rel = 'noopener noreferrer';
-  const proofHelp = document.createElement('small');
-  proofHelp.style.cssText = 'display:block;margin-top:8px;';
-  proofHelp.textContent = 'Setelah reservasi disetujui dan transfer berhasil, tekan tombol ini, lalu lampirkan foto bukti transfer di WhatsApp sebelum mengirim. Jangan kirim PIN, OTP atau data login bank.';
-  panel.append(title,state,details,btn,msg,caution,proof,proofHelp);
+  const caution = make('small', 'payment-help', 'Pastikan nama penerima sesuai. Pembayaran baru dinyatakan lunas setelah dana diterima dan diverifikasi admin. Jangan kirim PIN, OTP, atau data login bank.');
+  panel.append(title,state,amount,account,proofTitle,proofHelp,proof,caution);
   return panel;
 }
 
@@ -663,9 +674,9 @@ headers: {
 
 contact.target = '_blank';
 contact.rel = 'noopener noreferrer';
-contact.textContent = 'Kirim Form Reservasi via WhatsApp';
+contact.textContent = '1. Kirim Form Reservasi via WhatsApp';
 contact.setAttribute('aria-label', 'Kirim formulir reservasi ke admin melalui WhatsApp untuk konfirmasi');
-contact.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
+contact.className = 'payment-wa reservation-first-wa';
 
 notice.after(contact, createTransferInstructions(data.booking_code, expectedPrice));
     contact.scrollIntoView({ behavior: 'smooth', block: 'center' });
