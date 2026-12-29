@@ -41,3 +41,28 @@
 .public-rates+.booking-bar{margin-top:0}
 @media(max-width:1100px){.public-rates{margin-left:3%;margin-right:3%}}
 @media(max-width:720px){.public-rates{margin:18px 4%;padding:18px}.rates-list{grid-template-columns:1fr}.rates-heading h2{font-size:25px}.rate-brand{font-size:9px;max-width:105px}.rate-row{padding:10px 0;font-size:13px}.rate-row strong{font-size:14px}.rates-footer{flex-direction:column;gap:12px;align-items:stretch}.rate-cta{width:100%}}
+
+/* Clear, accessible navigation and price actions */
+.topbar .nav-cta{min-height:44px;font-size:13px;white-space:nowrap;letter-spacing:0;flex-shrink:0}
+.topbar #mainNav a{font-size:13px;line-height:1.4}
+.topbar #mainNav .nav-rate{color:#f0cc8b;font-weight:700}
+.topbar .nav-toggle:focus-visible,.topbar #mainNav a:focus-visible,.topbar .nav-cta:focus-visible,.promo-card>a:focus-visible{outline:3px solid #e7c17e;outline-offset:3px}
+.promo-card>a{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:44px;padding:10px 14px;border:1px solid #b68c4b;border-radius:8px;background:#362b1c;color:#f5d496;font-size:13px;font-weight:700;line-height:1.4;margin-top:16px}
+.promo-card>a b{font-size:18px}
+@media(max-width:720px){
+  .topbar{height:72px;gap:7px;padding:0 3%;align-items:center}
+  .topbar .identity{min-width:0;flex:1;gap:8px}
+  .topbar .monogram{padding-right:0;flex-shrink:0;font-size:31px}
+  .topbar .monogram img{display:block;width:39px!important;height:39px!important}
+  .topbar .brand{min-width:0}.topbar .brand b{font-size:10px;letter-spacing:1.1px}.topbar .brand small{font-size:7px;letter-spacing:.9px}
+  .topbar .nav-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:64px;padding:8px 10px;margin:0;background:#221e19;color:#f1e4d1;border:1px solid #9e8050;border-radius:8px;font-size:12px;font-weight:700;flex-shrink:0;line-height:1}
+  #navToggleIcon{font-size:18px;line-height:1;width:17px;text-align:center}
+  .topbar .nav-cta{min-height:44px;padding:9px 11px;margin:0;font-size:12px;border-radius:8px}
+  .topbar #mainNav{top:71px;padding:14px 4% 18px;background:#151310;box-shadow:0 15px 24px #0007;gap:8px;max-height:calc(100dvh - 72px);overflow:auto}
+  .topbar #mainNav a{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:12px 15px;border:1px solid #554834;border-radius:8px;background:#211e19;color:#f3eee5;font-size:14px;font-weight:600}
+  .topbar #mainNav a::after{content:'›';font-size:20px;line-height:1;color:#d4aa68}
+  .topbar #mainNav .nav-rate{background:#382b1a;border-color:#c99a50;color:#f7d69b}
+  .topbar #mainNav .nav-book{background:linear-gradient(110deg,#e7c17e,#c99a50);border-color:#d4aa68;color:#20180f}
+  .topbar #mainNav .nav-book::after{color:#20180f}
+}
+@media(max-width:370px){.topbar .brand b{font-size:9px;letter-spacing:.4px}.topbar .brand small{font-size:6px;letter-spacing:.5px}.topbar .monogram img{width:30px!important;height:30px!important}.topbar .identity{gap:4px}.topbar .nav-cta{font-size:11px;padding:8px}.topbar .nav-toggle{padding:7px;min-width:58px;gap:4px}}

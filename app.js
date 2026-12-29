@@ -742,30 +742,27 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
   }
 });
 
-$('navToggle').addEventListener('click', () => {
-
-  const open = $('mainNav')
-    .classList.toggle('open');
-
-  $('navToggle').setAttribute(
-    'aria-expanded',
-    String(open)
-  );
+const navToggle = $('navToggle');
+const mainNav = $('mainNav');
+function setNavOpen(open) {
+  mainNav.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  $('navToggleLabel').textContent = open ? 'Tutup' : 'Menu';
+  $('navToggleIcon').textContent = open ? '×' : '☰';
+}
+navToggle.addEventListener('click', () => setNavOpen(!mainNav.classList.contains('open')));
+mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNavOpen(false)));
+document.querySelector('.nav-cta').addEventListener('click', () => setNavOpen(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mainNav.classList.contains('open')) {
+    setNavOpen(false);
+    navToggle.focus();
+  }
 });
-
-document.querySelectorAll('#mainNav a')
-  .forEach(a => {
-
-    a.addEventListener('click', () => {
-
-      $('mainNav').classList.remove('open');
-
-      $('navToggle').setAttribute(
-        'aria-expanded',
-        'false'
-      );
-    });
-  });
+document.addEventListener('click', e => {
+  if (mainNav.classList.contains('open') && !e.target.closest('.topbar')) setNavOpen(false);
+});
 async function initOwnerTest() {
 
   const params = new URLSearchParams(
