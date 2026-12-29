@@ -111,7 +111,31 @@ priceValue.textContent = '—';
 
 priceBox.append(priceLabel, priceValue);
 
+const availabilityBox = document.createElement('div');
+availabilityBox.className = 'availability-box';
+availabilityBox.hidden = true;
+availabilityBox.setAttribute('role', 'status');
+availabilityBox.setAttribute('aria-live', 'polite');
+const availabilityLabel = document.createElement('span');
+availabilityLabel.className = 'availability-label';
+availabilityLabel.textContent = 'KETERSEDIAAN KAMAR';
+const availabilityBadge = document.createElement('strong');
+availabilityBadge.className = 'availability-badge';
+const availabilityMessage = document.createElement('p');
+availabilityMessage.className = 'availability-message';
+availabilityBox.append(availabilityLabel,availabilityBadge,availabilityMessage);
+$('sumNotice').before(availabilityBox);
 $('sumNotice').before(priceBox);
+
+function showAvailability(status, message) {
+  const labels = { available: 'Tersedia', limited: 'Terbatas', full: 'Penuh', checking: 'Memeriksa jadwal', unknown: 'Perlu konfirmasi' };
+  const safe = Object.hasOwn(labels,status) ? status : 'unknown';
+  availabilityBox.dataset.state = safe;
+  availabilityBadge.textContent = labels[safe];
+  availabilityMessage.textContent = message || 'Konfirmasi akhir tetap dilakukan oleh admin.';
+  availabilityBox.hidden = false;
+}
+
 
 const captchaBox = document.createElement('div');
 captchaBox.id = 'bookingCaptcha';
@@ -391,6 +415,7 @@ function getTimes() {
       ? dateFmt(result.end)
       : 'Menunggu jadwal valid';
 
+  availabilityBox.hidden = true;
   if (submitted || submitting) return;
 
   if (!result || result.error) {
@@ -405,6 +430,7 @@ function getTimes() {
   quoteLoading = true;
 
   priceValue.textContent = 'Memeriksa...';
+  showAvailability('checking', 'Memeriksa jadwal dan kesiapan housekeeping…');
 
   $('sumNotice').textContent =
     'Memeriksa harga dan jadwal pemesanan...';
@@ -427,6 +453,7 @@ function getTimes() {
     if (!data || data.available !== true) {
 
       priceValue.textContent = 'Tidak tersedia';
+      showAvailability(data?.availability_status === 'full' ? 'full' : 'unknown', data?.availability_message || data?.message || 'Silakan pilih jadwal lain atau hubungi admin.');
 
       $('sumNotice').textContent =
         data?.message ||
@@ -442,6 +469,7 @@ function getTimes() {
     }
 
     currentQuote = data;
+    showAvailability(data.availability_status, data.availability_message || 'Kesiapan kamar dikonfirmasi oleh admin.');
 
     priceValue.textContent = money(total);
 
@@ -452,8 +480,7 @@ function getTimes() {
       dateFmt(new Date(data.check_out));
 
     $('sumNotice').textContent =
-      'Tarif sesuai jadwal pilihan Anda. ' +
-      'Ketersediaan kamar diperiksa saat reservasi diajukan.';
+      'Tarif sesuai jadwal pilihan Anda. Reservasi belum terkonfirmasi sampai admin menyetujui.';
 
   } catch (error) {
 
@@ -465,6 +492,7 @@ function getTimes() {
 
     $('sumNotice').textContent =
       'Harga gagal dimuat. Silakan pilih ulang jadwal.';
+    showAvailability('unknown', 'Status belum dapat diperiksa. Pilih ulang jadwal atau hubungi admin.');
 
   } finally {
 
