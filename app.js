@@ -239,6 +239,32 @@ function createTransferInstructions(code, total) {
   return panel;
 }
 
+function renderPublicRateList(data) {
+  const list = $('publicRateList');
+  if (!list) return;
+  const permitted = new Set(Array.from($('bookingPackage').options).map(o => o.value));
+  const rates = (Array.isArray(data) ? data : []).filter(p =>
+    permitted.has(p.code) && Number.isFinite(Number(p.price)) && Number(p.price) > 0);
+  list.replaceChildren();
+  if (!rates.length) {
+    const message = document.createElement('p');
+    message.className = 'rate-empty';
+    message.textContent = 'Tarif belum tersedia. Silakan hubungi admin.';
+    list.append(message);
+    return;
+  }
+  for (const item of rates) {
+    const row = document.createElement('div');
+    row.className = 'rate-row';
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const price = document.createElement('strong');
+    price.textContent = money(Number(item.price));
+    row.append(name, price);
+    list.append(row);
+  }
+}
+
 async function loadPricing() {
   const { data, error } = await bookingClient
     .from('pricing')
@@ -248,6 +274,8 @@ async function loadPricing() {
     .order('sort_order');
 
   if (error) {
+    const list = $('publicRateList');
+    if (list) list.textContent = 'Tarif gagal dimuat. Silakan muat ulang halaman.';
     showNotice(
       'Harga gagal dimuat. Silakan muat ulang halaman.'
     );
@@ -257,6 +285,7 @@ async function loadPricing() {
   packages = Object.fromEntries(
     data.map(item => [item.code, item])
   );
+  renderPublicRateList(data);
 
   ['bookingPackage', 'quickPackage'].forEach(id => {
     Array.from($(id).options).forEach(option => {

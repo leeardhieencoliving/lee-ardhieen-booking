@@ -6,7 +6,7 @@
 <title>LEE ARDHIEEN URBAN RESIDENCE | Yogyakarta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229-payment">
+<link rel="stylesheet" href="style.css?v=20261229-rates">
 <style>
 .stay-policy{grid-column:1/-1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(212,170,104,.045);color:var(--muted)}
 .stay-policy h3{font:600 12px/1.4 var(--sans);color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
@@ -29,7 +29,7 @@
 <header class="topbar">
   <a class="identity" href="#beranda" aria-label="Beranda Lee Ardhieen"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span><i></i><span class="member">Bagian dari<br><b>PT. ARTHA ANGGARA GROUP</b></span></a>
   <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
-  <nav id="mainNav"><a class="active" href="#beranda">Beranda</a><a href="#kamar">Kamar</a><a href="#promo">Promo</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a><a href="#reservasi">Reservasi</a></nav>
+  <nav id="mainNav"><a class="active" href="#beranda">Beranda</a><a href="#kamar">Kamar</a><a href="#tarif">Tarif</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a><a href="#reservasi">Reservasi</a></nav>
   <a class="nav-cta" href="#reservasi">▣ &nbsp; Pesan Sekarang</a>
 </header>
 <main>
@@ -37,9 +37,17 @@
   <div class="hero-photo" role="img" aria-label="Ilustrasi kamar hunian elegan"></div><div class="hero-shade"></div>
   <div class="hero-copy"><p class="eyebrow">LEE ARDHIEEN URBAN RESIDENCE</p><h1>Menginap dengan elegan.<br><em>Nyaman tanpa batas.</em></h1><p class="lead">Hunian modern di Yogyakarta dengan kenyamanan, privasi, dan pilihan durasi menginap yang fleksibel.</p>
     <div class="perks"><span>♧ &nbsp; Ramah hewan peliharaan*</span><span>◷ &nbsp; Durasi fleksibel</span><span>⌖ &nbsp; Yogyakarta</span></div>
-    <a class="gold-button" href="#kamar">Jelajahi Kamar <b>→</b></a><small class="disclaimer">*Kebijakan hewan peliharaan mengikuti persetujuan pengelola.</small>
+    <a class="gold-button" href="#tarif">Lihat Tarif &amp; Reservasi <b>→</b></a><small class="disclaimer">*Kebijakan hewan peliharaan mengikuti persetujuan pengelola.</small>
   </div>
   <div class="hero-caption"><b>01</b><span></span> RUANG UNTUK BERISTIRAHAT</div>
+</section>
+<section class="public-rates" id="tarif" aria-labelledby="ratesTitle">
+  <div class="rates-heading">
+    <div><h2 id="ratesTitle">Room Rates</h2><p>Tarif dasar per paket menginap</p></div>
+    <span class="rate-brand">LEE ARDHIEEN</span>
+  </div>
+  <div id="publicRateList" class="rates-list" aria-live="polite"><p class="rate-empty">Memuat tarif...</p></div>
+  <div class="rates-footer"><p>Tarif final mengikuti tanggal dan jam reservasi.</p><a class="gold-button rate-cta" href="#reservasi">Cek Tarif &amp; Reservasi <b>→</b></a></div>
 </section>
 <section class="booking-bar" aria-label="Pencarian reservasi">
   <label><span>Paket menginap</span><select id="quickPackage"><option value="">Semua paket</option><option value="transit_3h">Transit 3 Jam</option><option value="transit_4h">Transit 4 Jam</option><option value="transit_6h">Transit 6 Jam</option><option value="transit_8h">Transit 8 Jam</option><option value="transit_10h">Transit 10 Jam</option><option value="overnight">Per Malam</option><option value="24h">Paket 24 Jam</option></select></label>
@@ -69,7 +77,7 @@
     <article class="promo-card"><span class="promo-symbol">◷</span><p class="eyebrow">DURASI FLEKSIBEL</p><h3>Paket Transit</h3><p>Singgah lebih praktis dengan pilihan durasi 3, 4, 6, 8, hingga 10 jam.</p><a href="#reservasi">Tanyakan tarif <b>↗</b></a></article>
     <article class="promo-card featured"><span class="promo-symbol">✧</span><p class="eyebrow">WAKTU ISTIRAHAT</p><h3>Paket Per Malam</h3><p>Waktu beristirahat dengan ketentuan check-in dan check-out yang jelas.</p><a href="#reservasi">Tanyakan tarif <b>↗</b></a></article>
     <article class="promo-card"><span class="promo-symbol">24</span><p class="eyebrow">LEBIH LELUASA</p><h3>Paket 24 Jam</h3><p>Durasi menginap selama 24 jam sejak waktu check-in.</p><a href="#reservasi">Tanyakan tarif <b>↗</b></a></article>
-  </div><p class="note">Harga dan promo aktif akan ditampilkan setelah tarif resmi ditetapkan oleh pengelola.</p>
+  </div><p class="note">Lihat tarif dasar pada Room Rates. Tarif final disesuaikan dengan jadwal pemesanan.</p>
 </section>
 <section class="facilities section" id="fasilitas"><div class="section-head"><div><p class="eyebrow">FASILITAS</p><h2>Kenyamanan untuk <em>kebutuhan Anda.</em></h2></div><p>Informasi fasilitas dapat disesuaikan dengan unit dan properti yang dipilih.</p></div>
 <div class="facility-grid">
@@ -121,5 +129,5 @@
 <footer class="footer"><a class="identity" href="#beranda"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span></a><p class="footer-member">Bagian dari PT. ARTHA ANGGARA GROUP</p><div class="footer-links"><a href="#kamar">Kamar</a><a href="#promo">Promo</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a></div><div class="footer-contact">Yogyakarta, Indonesia<br><a href="https://wa.me/6289526176668" target="_blank" rel="noopener">WhatsApp: 0895 2617 6668</a></div><small class="copyright">© 2026 LEE ARDHIEEN URBAN RESIDENCE. Seluruh hak cipta dilindungi.</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="app.js?v=20261229-payment"></script>
+<script src="app.js?v=20261229-rates"></script>
 </body></html>
