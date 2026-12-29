@@ -183,7 +183,7 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
       time: parts.hour + '.' + parts.minute };
   };
   const ci = localParts(start), co = localParts(end);
-  const duration = pricing.code === 'overnight' ? '1 malam' : Number(pricing.duration_hours) + ' jam';
+  const duration = ['overnight','flash_midnight'].includes(pricing.code) ? '1 malam' : Number(pricing.duration_hours) + ' jam';
   const singleLine = value => String(value ?? '').replace(/\s+/g, ' ').trim();
   const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
   return [
@@ -195,6 +195,7 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
     'Check-in : ' + ci.time,
     'Check-out : ' + co.time + (ci.day !== co.day ? ' (' + co.day + ')' : ''),
     'Durasi : ' + duration,
+    ...(pricing.code==='flash_midnight'?['Paket : '+singleLine(pricing.name)]:[]),
     ...(breakfast ? ['Breakfast : 2 pax (+Rp100.000) — jadwal dikonfirmasi admin'] : []),
     'DP/Lunas : Rp0 (Belum dibayar)',
     'Sisa Pembayaran : ' + rp(total),
@@ -302,6 +303,48 @@ function renderPublicRateList(data) {
   }
 }
 
+
+let flashOffer=null, flashTimer=null;
+async function refreshFlashSale() {
+  if (submitting || submitted) return;
+  let banner=document.getElementById('flashSaleBanner');
+  if(!banner){
+    banner=document.createElement('div'); banner.id='flashSaleBanner';
+    banner.style.cssText='display:none;padding:24px;margin:0 0 20px;border:1px solid #d4aa68;border-radius:16px;background:linear-gradient(145deg,#2b231a,#181513);color:#f3eee5;text-align:center';
+    document.getElementById('reservasi').prepend(banner);
+  }
+  const {data,error}=await bookingClient.rpc('get_website_flash_sale');
+  const select=$('bookingPackage'); let opt=select.querySelector('option[value="flash_midnight"]');
+  const old=flashOffer;
+  flashOffer=(!error&&data&&Date.parse(data.ends_at)>Date.now()+60000)?data:null;
+  if(!flashOffer){
+    banner.style.display='none'; if(opt)opt.remove(); delete packages.flash_midnight;
+    if(old && (!select.value || select.value==='flash_midnight')) updateSummary();
+    return;
+  }
+  packages.flash_midnight=flashOffer;
+  if(!opt){opt=document.createElement('option');opt.value='flash_midnight';select.prepend(opt);}
+  opt.textContent=flashOffer.name+' — '+money(flashOffer.price);opt.disabled=false;
+  banner.style.display='block';banner.replaceChildren();
+  const mk=(tag,txt,style)=>{const el=document.createElement(tag);el.textContent=txt;el.style.cssText=style||'';return el};
+  const title=mk('h2',flashOffer.name,'font-family:Georgia,serif;color:#f0cc8b;font-size:29px;margin:0 0 8px');
+  const price=mk('div',money(flashOffer.price),'font-size:38px;font-weight:700;color:#f0cc8b;line-height:1.15');
+  const detail=mk('p','Menginap hingga '+dateFmt(new Date(flashOffer.checkout_at))+' • Kuota promo tersisa '+flashOffer.remaining,'margin:12px 0;color:#eee3d0');
+  const cutoff=mk('p','Pemesanan sebelum '+dateFmt(new Date(flashOffer.ends_at)),'font-size:13px;color:#d4aa68;margin:8px 0');
+  const btn=mk('button','PESAN PROMO SEKARANG','width:100%;max-width:460px;padding:15px;background:#d4aa68;color:#171513;border:0;border-radius:8px;font-weight:800;cursor:pointer;margin-top:12px');btn.type='button';
+  btn.onclick=()=>{
+    if(!flashOffer)return;
+    const start=new Date(Math.ceil((Date.now()+90000)/60000)*60000);
+    if(start.getTime()>=Date.parse(flashOffer.ends_at)){refreshFlashSale();return;}
+    const local=new Date(start.getTime()+7*3600000).toISOString();
+    $('checkinDate').min=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+    $('checkinDate').value=local.slice(0,10);$('checkinTime').value=local.slice(11,16);
+    select.value='flash_midnight';updateSummary();form.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  banner.append(title,price,detail,cutoff,btn,mk('p','Khusus website. Tunggu konfirmasi admin sebelum pembayaran.','font-size:12px;color:#b9b0a3;margin:12px 0 0'));
+  if(select.value==='flash_midnight' && old && (old.price!==flashOffer.price || old.checkout_at!==flashOffer.checkout_at || old.ends_at!==flashOffer.ends_at)) updateSummary();
+}
+
 async function loadPricing() {
   const { data, error } = await bookingClient
     .from('pricing')
@@ -338,6 +381,8 @@ async function loadPricing() {
     });
   });
 
+  await refreshFlashSale();
+  if(!flashTimer) flashTimer=setInterval(refreshFlashSale,20000);
   updateSummary();
 }
 
@@ -366,7 +411,10 @@ function getTimes() {
 
   let end;
 
-  if (key === 'overnight') {
+  if (key === 'flash_midnight') {
+    if (!flashOffer || Date.now()>=Date.parse(flashOffer.ends_at) || start.getTime()>=Date.parse(flashOffer.ends_at)) return {error:'Promo sudah berakhir atau jadwal di luar periode promo.'};
+    end=new Date(flashOffer.checkout_at);
+  } else if (key === 'overnight') {
 
     if (time > '02:00' && time < '14:00') {
       return {
