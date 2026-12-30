@@ -1,4 +1,6 @@
 
+const isTransitPackage = p => p?.booking_mode === 'transit';
+
 const WA_NUMBER = '6289526176668';
 
 const SUPABASE_URL =
@@ -195,6 +197,7 @@ function formatReservationWhatsApp({ code, name, start, end, pricing, total, not
     'Check-in : ' + ci.time,
     'Check-out : ' + co.time + (ci.day !== co.day ? ' (' + co.day + ')' : ''),
     'Durasi : ' + duration,
+    ...(isTransitPackage(pricing) ? ['Kamar : Studio – Random Room (ditentukan saat check-in)'] : []),
     ...(pricing.code==='flash_midnight'?['Paket : '+singleLine(pricing.name)]:[]),
     ...(breakfast ? ['Breakfast : 2 pax (+Rp100.000) — jadwal dikonfirmasi admin'] : []),
     'DP/Lunas : Rp0 (Belum dibayar)',
@@ -460,6 +463,8 @@ function getTimes() {
   const result = getTimes();
   const key = $('bookingPackage').value;
   const p = packages[key];
+  $('randomRoomSummary').hidden = !isTransitPackage(p);
+  $('randomRoomSummary').style.display = isTransitPackage(p) ? '' : 'none';
 
   currentQuote = null;
   quoteLoading = false;
@@ -760,6 +765,7 @@ headers: {
       'RESERVASI BERHASIL DIAJUKAN\n\n' +
       'Kode Booking: ' + data.booking_code + '\n' +
       'Status: Menunggu persetujuan admin.\n' +
+      (isTransitPackage(result.p) ? 'Kamar: Studio – Random Room. Nomor kamar ditentukan admin.\n' : '') +
       'Simpan kode booking Anda.',
       true
     );
@@ -987,3 +993,4 @@ async function loadPublicWebsiteGallery() {
   } catch(error){console.error('Gallery error:',error);grid.textContent='Katalog gagal dimuat. Silakan muat ulang halaman atau hubungi admin.';}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadPublicWebsiteGallery);else loadPublicWebsiteGallery();
+

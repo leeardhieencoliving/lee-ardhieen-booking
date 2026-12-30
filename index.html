@@ -47,7 +47,7 @@
 
 <label>Jumlah tamu<select id="guestCount"><option>1 orang</option><option selected>2 orang</option><option>3 orang</option></select></label>
 <label class="breakfast-option" for="breakfastOption"><input id="breakfastOption" type="checkbox"><span class="breakfast-description"><strong>Breakfast · 2 pax</strong><small>Opsional · Jadwal dikonfirmasi admin</small></span><strong class="breakfast-fee">+ Rp100.000</strong></label>
-<div class="summary"><b>RINGKASAN PERMINTAAN</b><div><span>Paket</span><strong id="sumPackage">Belum dipilih</strong></div><div><span>Check-in</span><strong id="sumCheckin">Belum dipilih</strong></div><div><span>Perkiraan check-out</span><strong id="sumCheckout">Menunggu pilihan</strong></div><small id="sumNotice">Pilih paket, tanggal, dan jam check-in.</small></div>
+<div class="summary"><b>RINGKASAN PERMINTAAN</b><div><span>Paket</span><strong id="sumPackage">Belum dipilih</strong></div><div><span>Check-in</span><strong id="sumCheckin">Belum dipilih</strong></div><div><span>Perkiraan check-out</span><strong id="sumCheckout">Menunggu pilihan</strong></div><div id="randomRoomSummary" style="display:none" hidden><span>Kamar</span><strong>Studio – Random Room · ditentukan saat check-in</strong></div><small id="sumNotice">Pilih paket, tanggal, dan jam check-in.</small></div>
 
 <details class="stay-policy compact-policy"><summary>Ketentuan menginap</summary><dl>
       <div><dt>Transit</dt><dd>Check-in bebas jam, sesuai ketersediaan. Unit kamar diberikan secara acak oleh pengelola.</dd></div>
@@ -118,5 +118,6 @@
 <footer class="footer"><a class="identity" href="#beranda"><span class="monogram">LA</span><span class="brand"><b>LEE ARDHIEEN</b><small>URBAN RESIDENCE</small></span></a><p class="footer-member">Bagian dari PT. ARTHA ANGGARA GROUP</p><div class="footer-links"><a href="#kamar">Kamar</a><a href="#promo">Promo</a><a href="#fasilitas">Fasilitas</a><a href="#galeri">Galeri</a></div><div class="footer-contact">Yogyakarta, Indonesia<br><a href="https://wa.me/6289526176668" target="_blank" rel="noopener">WhatsApp: 0895 2617 6668</a></div><small class="copyright">© 2026 LEE ARDHIEEN URBAN RESIDENCE. Seluruh hak cipta dilindungi.</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="app.js?v=20261230-promo-cta"></script>
+<script src="app.js?v=20261230-random-room"></script>
 </body></html>
+
