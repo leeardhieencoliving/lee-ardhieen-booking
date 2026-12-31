@@ -29,6 +29,85 @@ function safeImageUrl(value) {
     }
 }
 
+// Keep the existing hero visible until a valid replacement has actually loaded.
+function preloadHeroImage(url) {
+    if (!url) return Promise.resolve(false);
+    return new Promise(resolve => {
+        const image = new Image();
+        let finished = false;
+        let timeout;
+        const finish = ok => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeout);
+            image.onload = image.onerror = null;
+            resolve(ok);
+        };
+        image.onload = () => finish(image.naturalWidth > 0);
+        image.onerror = () => finish(false);
+        timeout = setTimeout(() => finish(false), 20000);
+        image.src = url;
+    });
+}
+
+function showHeroImage(hero, url) {
+    hero.style.backgroundImage = `url(${JSON.stringify(url)})`;
+}
+
+async function setupHeroSlides(hero, heroUrl, heroReady, gallery) {
+    if (!hero) return;
+    const urls = [];
+    if (await heroReady) urls.push(heroUrl);
+    // Only use images explicitly published in this property's CMS.
+    const candidates = [...new Set((gallery || []).map(photo => safeImageUrl(photo.image_url)).filter(url => url && url !== heroUrl))].slice(0, 3);
+    for (const url of candidates) {
+        if (urls.length >= 3) break;
+        if (await preloadHeroImage(url)) {
+            urls.push(url);
+            if (urls.length === 1) showHeroImage(hero, url);
+        }
+    }
+    if (!urls.length) return;
+    const note = hero.querySelector(".hero-note");
+    const count = hero.querySelector(".hero-count");
+    const next = hero.querySelector(".hero-next");
+    const pause = hero.querySelector(".hero-pause");
+    if (!note || !count || !next || !pause) return;
+    let index = 0;
+    let timer;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = prefersReducedMotion.matches;
+    const pad = value => String(value).padStart(2, "0");
+    function render() {
+        showHeroImage(hero, urls[index]);
+        count.textContent = pad(index + 1) + " / " + pad(urls.length);
+    }
+    function advance() {
+        index = (index + 1) % urls.length;
+        render();
+    }
+    function schedule() {
+        clearInterval(timer);
+        if (!paused && !document.hidden && urls.length > 1) timer = setInterval(advance, 8000);
+    }
+    function syncPause() {
+        pause.textContent = paused ? "Putar" : "Jeda";
+        schedule();
+    }
+    note.hidden = false;
+    next.hidden = pause.hidden = urls.length < 2;
+    render();
+    if (urls.length > 1) {
+        next.addEventListener("click", () => { advance(); schedule(); });
+        pause.addEventListener("click", () => { paused = !paused; syncPause(); });
+        document.addEventListener("visibilitychange", schedule);
+        const onMotionChange = event => { if (event.matches) { paused = true; syncPause(); } };
+        if (prefersReducedMotion.addEventListener) prefersReducedMotion.addEventListener("change", onMotionChange);
+        else if (prefersReducedMotion.addListener) prefersReducedMotion.addListener(onMotionChange);
+        syncPause();
+    }
+}
+
 async function loadWebsiteCMS() {
     try {
         const { data, error } = await cmsClient
@@ -88,14 +167,11 @@ async function loadWebsiteCMS() {
         // Foto banner
         const heroUrl = safeImageUrl(data.hero_image_url);
 
-        if (heroUrl) {
-            const hero = document.querySelector(".hero");
-
-            if (hero) {
-                hero.style.backgroundImage =
-                    `url(${JSON.stringify(heroUrl)})`;
-            }
-        }
+        const hero = document.querySelector(".hero");
+        const heroReady = preloadHeroImage(heroUrl).then(loaded => {
+            if (loaded && hero) showHeroImage(hero, heroUrl);
+            return loaded;
+        });
 
         // Foto katalog
         const { data: gallery, error: galleryError } =
@@ -106,7 +182,9 @@ async function loadWebsiteCMS() {
                 .eq("is_active", true)
                 .order("sort_order", { ascending: true });
 
-        if (galleryError) throw galleryError;
+        // A gallery failure must never prevent the primary hero photo from rendering.
+        if (galleryError) console.warn("Gallery unavailable:", galleryError.message);
+        setupHeroSlides(hero, heroUrl, heroReady, galleryError ? [] : gallery).catch(error => console.warn("Hero slideshow unavailable:", error.message));
 
         if (gallery && gallery.length > 0) {
             const section = document.createElement("section");
