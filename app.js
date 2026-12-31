@@ -105,16 +105,6 @@ submitButton.after(notice);
 submitButton.textContent = 'Ajukan Reservasi';
 submitButton.disabled = true;
 
-const disclaimer = bookingForm.querySelector(
-  '.form-disclaimer'
-);
-
-if (disclaimer) {
-  disclaimer.textContent =
-    'Reservasi menunggu persetujuan admin. ' +
-    'Jangan melakukan pembayaran sebelum dikonfirmasi.';
-}
-
 function setNotice(message, success = false) {
   notice.textContent = message;
   notice.style.color = success ? '#249B65' : '#B45309';
@@ -392,8 +382,9 @@ bookingForm.addEventListener('submit', async event => {
     setNotice(
       'RESERVASI BERHASIL DIAJUKAN\n\n' +
       'Kode booking: ' + result.booking_code + '\n' +
-      'Status: Menunggu persetujuan admin.\n' +
-      'Simpan kode booking Anda.',
+      'Status: Menunggu konfirmasi admin.\n' +
+      'Reservasi belum sah sebelum dikonfirmasi admin melalui WhatsApp.\n' +
+      'Klik tombol WhatsApp untuk mengirim formulir dan simpan kode booking Anda.',
       true
     );
 
