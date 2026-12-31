@@ -3,3 +3,5 @@
 .booking-summary{margin:4px 0 20px;padding:17px 16px;background:#eee9df;border:1px solid #ddd4c5;color:#292824}.summary-title{font-size:9px;letter-spacing:.17em;color:#927b53;margin-bottom:12px;font-weight:700}.booking-summary>div:not(.summary-title){display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #ddd6ca;font-size:10px}.booking-summary>div b{text-align:right;font-weight:600}.booking-summary>div span{color:#777168}.booking-summary p{font-size:9px;line-height:1.6;color:#777168;margin:11px 0 0}
 
 .booking-form .form-disclaimer{margin:16px 0 10px;padding:13px 14px;border:1px solid #d8c39d;border-left:3px solid #b99a62;background:#f4ead7;color:#584426;font-size:12px;line-height:1.6;border-radius:4px}.booking-form .form-disclaimer strong{display:block;font-weight:700;margin-bottom:4px}
+
+.booking-form .submit-btn[hidden]{display:none}.booking-whatsapp-btn{display:block;background:#167b61;color:#fff;padding:16px;margin-top:12px;border-radius:5px;text-align:center;font-size:13px;line-height:1.45;font-weight:700;text-decoration:none}.booking-whatsapp-btn:focus-visible{outline:2px solid #b99a62;outline-offset:3px}

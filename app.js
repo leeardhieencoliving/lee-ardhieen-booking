@@ -102,7 +102,7 @@ notice.style.whiteSpace = 'pre-line';
 
 submitButton.after(notice);
 
-submitButton.textContent = 'Ajukan Reservasi';
+submitButton.textContent = 'Ajukan & Lanjut ke WhatsApp';
 submitButton.disabled = true;
 
 function setNotice(message, success = false) {
@@ -380,40 +380,48 @@ bookingForm.addEventListener('submit', async event => {
     submitted = true;
 
     setNotice(
-      'RESERVASI BERHASIL DIAJUKAN\n\n' +
+      'FORM RESERVASI TERCATAT\n\n' +
       'Kode booking: ' + result.booking_code + '\n' +
-      'Status: Menunggu konfirmasi admin.\n' +
       'Reservasi belum sah sebelum dikonfirmasi admin melalui WhatsApp.\n' +
-      'Klik tombol WhatsApp untuk mengirim formulir dan simpan kode booking Anda.',
+      'Anda akan diarahkan ke WhatsApp. Tekan Kirim untuk menghubungi admin. Jika tidak terbuka, klik tombol di bawah.',
       true
     );
 
-    submitButton.textContent = 'Reservasi Diajukan';
+    submitButton.textContent = 'Form Reservasi Tercatat';
+    submitButton.hidden = true;
 
-const waMessage = [
-  '*FORM RESERVASI LEE ARDHIEEN*',
-  '',
-  'Kode Booking: ' + result.booking_code,
-  'Nama: ' + name,
-  'No. WhatsApp: ' + phone,
-  'Jumlah Tamu: ' + guestCount,
-  'Check-in: ' + schedule.start.toLocaleString('id-ID', {
-    timeZone: 'Asia/Jakarta'
-  }) + ' WIB',
-  'Catatan: ' + (notes || '-'),
-  '',
-  'Mohon konfirmasi paket, jadwal dan pembayaran reservasi saya.',
-  'Terima kasih.'
-].join('\n');
+    const waMessage = [
+      '*FORM RESERVASI LEE ARDHIEEN*',
+      '',
+      'Halo kak, saya ingin mengonfirmasi reservasi berikut:',
+      'Kode Booking: ' + result.booking_code,
+      'Nama: ' + name,
+      'No. WhatsApp: ' + phone,
+      'Paket: ' + schedule.pricing.name,
+      'Jumlah Tamu: ' + guestCount,
+      'Check-in: ' + fmt(schedule.start),
+      'Estimasi check-out: ' + fmt(schedule.end),
+      'Catatan: ' + (notes || '-'),
+      '',
+      'Mohon konfirmasi ketersediaan dan instruksi pembayaran. Terima kasih.'
+    ].join('\n');
 
-const waButton = document.createElement('a');
-waButton.href = 'https://wa.me/6289526176668?text=' +
-  encodeURIComponent(waMessage);
-waButton.target = '_blank';
-waButton.rel = 'noopener noreferrer';
-waButton.textContent = 'Kirim Form Reservasi via WhatsApp';
-waButton.style.cssText = 'display:block;background:#128C7E;color:white;padding:16px;margin-top:12px;border-radius:8px;text-align:center;font-weight:bold;text-decoration:none;';
-submitButton.insertAdjacentElement('afterend', waButton);
+    const waButton = document.createElement('a');
+    waButton.href = 'https://wa.me/6289526176668?text=' +
+      encodeURIComponent(waMessage);
+    waButton.target = '_blank';
+    waButton.rel = 'noopener noreferrer';
+    waButton.textContent = 'Buka WhatsApp & Kirim Reservasi';
+    waButton.className = 'booking-whatsapp-btn';
+    notice.insertAdjacentElement('afterend', waButton);
+
+    // Same-tab HTTPS navigation works without opening an async popup.
+    // The manual link stays available if the device does not open WhatsApp.
+    try {
+      window.location.assign(waButton.href);
+    } catch {
+      waButton.focus();
+    }
 
   } catch {
     setNotice(
@@ -433,7 +441,7 @@ submitButton.insertAdjacentElement('afterend', waButton);
     }
 
     if (!submitted) {
-      submitButton.textContent = 'Ajukan Reservasi';
+      submitButton.textContent = 'Ajukan & Lanjut ke WhatsApp';
     }
 
     updateSummary();
