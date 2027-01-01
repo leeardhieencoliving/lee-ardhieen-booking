@@ -12,9 +12,6 @@ const PUBLIC_KEY =
 const PROPERTY_ID =
   'ea025b07-3689-4c3f-99f2-3e93d45c0b2a';
 
-const SITE_KEY =
-  '0x4AAAAAAGtr0N-W-Ctm6VzS';
-
 const bookingClient = window.supabase.createClient(
   SUPABASE_URL,
   PUBLIC_KEY
@@ -70,13 +67,6 @@ if (document.readyState === 'loading') {
 const $ = id => document.getElementById(id);
 
 let packages = {};
-let captchaToken = '';
-let captchaValidUntil = 0;
-let widgetId = null;
-let captchaInitTimer = null;
-let captchaErrorCount = 0;
-let captchaGeneration = 0;
-let captchaWatchdogTimer = null;
 let submitting = false;
 let submitted = false;
 let currentQuote = null;
@@ -163,87 +153,9 @@ function showAvailability(status, message) {
 }
 
 
-const captchaBox = document.createElement('div');
-captchaBox.id = 'bookingCaptcha';
-captchaBox.style.margin = '16px 0';
-
-const captchaWidget = document.createElement('div');
-const captchaStatus = document.createElement('p');
-captchaStatus.setAttribute('role', 'status');
-captchaStatus.style.cssText = 'margin:8px 0;color:#B45309;font-size:.85rem';
-captchaStatus.hidden = true;
-const captchaActions = document.createElement('div');
-captchaActions.style.cssText = 'display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px';
-const captchaRetry = document.createElement('button');
-captchaRetry.type = 'button';
-captchaRetry.textContent = 'Coba verifikasi lagi';
-captchaRetry.style.cssText = 'font:inherit;font-size:.82rem;color:inherit;background:transparent;border:1px solid #b89b6b;border-radius:6px;padding:9px 12px;cursor:pointer';
-const captchaHelp = document.createElement('a');
-captchaHelp.href = 'https://wa.me/' + WA_NUMBER;
-captchaHelp.target = '_blank';
-captchaHelp.rel = 'noopener noreferrer';
-captchaHelp.textContent = 'Kirim detail reservasi via WhatsApp';
-captchaHelp.style.cssText = 'font-size:.82rem;text-decoration:underline;color:inherit';
-captchaActions.append(captchaRetry, captchaHelp);
-captchaBox.append(captchaWidget, captchaStatus, captchaActions);
-submitButton.before(captchaBox);
-
 function syncSubmitAvailability() {
-  submitButton.disabled = submitting || submitted || quoteLoading ||
-    !currentQuote || !captchaToken || Date.now() >= captchaValidUntil;
+  submitButton.disabled = submitting || submitted || quoteLoading || !currentQuote;
 }
-
-function setCaptchaState(message = '', canRetry = false) {
-  captchaStatus.textContent = message;
-  captchaStatus.hidden = !message;
-  captchaActions.style.display = canRetry ? 'flex' : 'none';
-}
-
-function clearCaptchaToken() {
-  captchaToken = '';
-  captchaValidUntil = 0;
-  syncSubmitAvailability();
-}
-
-function startCaptchaWatchdog() {
-  clearTimeout(captchaWatchdogTimer);
-  captchaWatchdogTimer = setTimeout(() => {
-    if (!captchaToken && !submitted && !submitting) {
-      setCaptchaState('Verifikasi membutuhkan waktu lebih lama. Coba ulangi atau hubungi admin.', true);
-    }
-  }, 20000);
-}
-
-function retryCaptcha(recreate = false) {
-  if (submitting || submitted) return;
-  clearCaptchaToken();
-  captchaErrorCount = 0;
-  setCaptchaState('Memuat ulang verifikasi keamanan…', true);
-  startCaptchaWatchdog();
-  if (window.turnstile && widgetId !== null) {
-    try {
-      if (!recreate) {
-        window.turnstile.reset(widgetId);
-        return;
-      }
-    } catch { /* rebuild widget if reset failed */ }
-    ++captchaGeneration;
-    try { window.turnstile.remove(widgetId); } catch {}
-    widgetId = null;
-    captchaWidget.replaceChildren();
-  }
-  if (!window.turnstile) {
-    // A blocked or interrupted script load can be retried without losing form data.
-    document.querySelector('script[src*="challenges.cloudflare.com/turnstile/v0/api.js"]')?.remove();
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    document.head.append(script);
-  }
-  clearTimeout(captchaInitTimer);
-  initCaptcha();
-}
-captchaRetry.addEventListener('click', () => retryCaptcha(true));
 
 const notice = document.createElement('p');
 notice.style.whiteSpace = 'pre-line';
@@ -263,82 +175,6 @@ function showNotice(message, success = false) {
 }
 
 
-
-// This fallback sends a customer-reviewed message only. It does not create a
-// reservation, issue a booking code, deduct inventory, or authorize payment.
-function buildManualBookingMessage({ name, phone, guests, notes, result, breakfast, quotedTotal }) {
-  const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
-  const local = date => new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23'
-  }).format(date) + ' WIB';
-  return [
-    '*PERMINTAAN RESERVASI MANUAL — LEE ARDHIEEN*',
-    'Verifikasi keamanan website belum berhasil.',
-    '',
-    'Nama: ' + clean(name),
-    'WhatsApp: ' + clean(phone),
-    'Paket: ' + clean(result.p.name),
-    'Check-in: ' + local(result.start),
-    'Perkiraan check-out: ' + local(result.end),
-    'Jumlah tamu: ' + guests + ' orang',
-    'Breakfast: ' + (breakfast ? '2 pax (opsional)' : 'Tidak'),
-    'Estimasi tarif: ' + (Number.isFinite(quotedTotal) && quotedTotal > 0 ? money(quotedTotal) : 'Mohon dicek admin'),
-    ...(notes ? ['Catatan: ' + clean(notes)] : []),
-    '',
-    'Belum tercatat sebagai reservasi di sistem. Mohon cek ketersediaan, tarif final, dan konfirmasi melalui WhatsApp. Saya belum melakukan pembayaran.'
-  ].join('\n');
-}
-
-captchaHelp.addEventListener('click', event => {
-  event.preventDefault();
-  if (submitted || submitting) return;
-  const result = getTimes();
-  if (!result || result.error) {
-    showNotice(result?.error || 'Lengkapi paket, tanggal dan jam check-in terlebih dahulu.');
-    $('bookingPackage').focus();
-    return;
-  }
-  const name = $('guestName').value.trim();
-  const phone = $('guestPhone').value.trim().replace(/[\s()-]/g, '');
-  const guests = parseInt($('guestCount').value, 10);
-  const notes = $('guestNotes').value.trim();
-  if (name.length < 2 || name.length > 100 ||
-      !/^\+?[0-9]{8,15}$/.test(phone) ||
-      !Number.isInteger(guests) || guests < 1 || guests > 3 || notes.length > 500) {
-    showNotice('Lengkapi nama, nomor WhatsApp, jumlah tamu, dan catatan yang valid sebelum mengirim.');
-    if (name.length < 2 || name.length > 100) $('guestName').focus();
-    else if (!/^\+?[0-9]{8,15}$/.test(phone)) $('guestPhone').focus();
-    return;
-  }
-  const breakfast = breakfastOption.checked;
-  const quotedTotal = !quoteLoading && currentQuote &&
-    currentQuote.pricing_id === result.p.id &&
-    Date.parse(currentQuote.check_in) === result.start.getTime()
-    ? Number(currentQuote.total_price) + (breakfast ? BREAKFAST_FEE : 0)
-    : null;
-  const message = buildManualBookingMessage({name, phone, guests, notes, result, breakfast, quotedTotal});
-  const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
-  showNotice('Detail siap dikirim. Permintaan belum tercatat sebagai booking; tunggu konfirmasi admin dan jangan transfer dahulu.');
-  window.location.assign(url);
-});
-
-function captchaErrorMessage(code) {
-  const value = String(code || '');
-  const suffix = /^\d{6}$/.test(value) ? ' (Kode ' + value + ')' : '';
-  if (/^[36]\d{5}$/.test(value)) {
-    return 'Cloudflare belum dapat memverifikasi perangkat atau jaringan ini' + suffix + '. Coba ulangi atau kirim detail reservasi langsung ke admin tanpa mengisi ulang.';
-  }
-  if (value === '110200' || value === '110100' || value === '110110' || value === '400020' || value === '400021' || value === '400070') {
-    return 'Konfigurasi verifikasi bermasalah' + suffix + '. Kirim detail reservasi ke admin, lalu laporkan kode ini.';
-  }
-  if (value === '200100' || value === '110600') {
-    return 'Verifikasi terganggu' + suffix + '. Periksa waktu otomatis perangkat, lalu coba ulangi atau kirim detail ke admin.';
-  }
-  if (value === '200500') {
-    return 'Verifikasi tidak dapat dimuat' + suffix + '. Periksa koneksi, lalu coba ulangi atau kirim detail ke admin.';
-  }
-  return 'Verifikasi belum berhasil' + suffix + '. Coba ulangi atau kirim detail reservasi ke admin.';
-}
 
 function formatReservationWhatsApp({ code, name, start, end, pricing, total, notes, breakfast = false }) {
   const months = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
@@ -743,75 +579,6 @@ function getTimes() {
   }
 } 
 
-function initCaptcha(attempt = 0) {
-  if (submitted || widgetId !== null) return;
-  if (!window.turnstile || typeof window.turnstile.render !== 'function') {
-    if (attempt >= 60) {
-      clearCaptchaToken();
-      setCaptchaState('Verifikasi keamanan belum dapat dimuat. Coba ulangi tanpa mengisi data kembali, atau hubungi admin melalui WhatsApp.', true);
-      return;
-    }
-    if (attempt === 0) setCaptchaState('Memuat verifikasi keamanan…');
-    captchaInitTimer = setTimeout(() => initCaptcha(attempt + 1), 500);
-    return;
-  }
-
-  setCaptchaState();
-  startCaptchaWatchdog();
-  const generation = ++captchaGeneration;
-  try {
-    widgetId = window.turnstile.render(captchaWidget, {
-      sitekey: SITE_KEY,
-      action: 'booking',
-      theme: 'auto',
-      language: 'id',
-      size: captchaBox.clientWidth < 300 ? 'compact' : 'flexible',
-      retry: 'auto',
-      'retry-interval': 8000,
-      'refresh-expired': 'auto',
-      'refresh-timeout': 'auto',
-      callback: token => {
-        if (generation !== captchaGeneration || submitting || submitted) return;
-        clearTimeout(captchaWatchdogTimer);
-        captchaToken = token;
-        // Refresh before the five-minute server expiry to avoid stale tokens.
-        captchaValidUntil = Date.now() + 280000;
-        captchaErrorCount = 0;
-        setCaptchaState();
-        syncSubmitAvailability();
-      },
-      'expired-callback': () => {
-        if (generation !== captchaGeneration || submitted) return;
-        clearCaptchaToken();
-        if (!submitting) setCaptchaState('Verifikasi kedaluwarsa. Memperbarui otomatis…', true);
-      },
-      'timeout-callback': () => {
-        if (generation !== captchaGeneration || submitted) return;
-        clearCaptchaToken();
-        if (!submitting) setCaptchaState('Verifikasi belum selesai. Coba ulangi atau hubungi admin.', true);
-      },
-      'error-callback': code => {
-        if (generation !== captchaGeneration || submitted) return true;
-        clearCaptchaToken();
-        captchaErrorCount += 1;
-        clearTimeout(captchaWatchdogTimer);
-        // Log only Cloudflare's error code, never a token or guest data.
-        console.warn('Booking Turnstile error:', String(code || 'unknown'));
-        if (!submitting) setCaptchaState(captchaErrorMessage(code), true);
-        return false;
-      },
-      'unsupported-callback': () => {
-        if (generation !== captchaGeneration || submitted) return;
-        clearCaptchaToken();
-        setCaptchaState('Browser tidak mendukung verifikasi keamanan. Coba browser terbaru atau hubungi admin.', true);
-      }
-    });
-  } catch {
-    clearTimeout(captchaWatchdogTimer);
-    clearCaptchaToken();
-    setCaptchaState('Verifikasi keamanan gagal dimuat. Coba ulangi atau hubungi admin.', true);
-  }
-}
 
 [
   'bookingPackage',
@@ -840,10 +607,6 @@ form.addEventListener('submit', async e => {
     return;
   }
 
-  if (!captchaToken || Date.now() >= captchaValidUntil) {
-    retryCaptcha();
-    return;
-  }
   if (
     quoteLoading ||
     !currentQuote ||
@@ -888,8 +651,6 @@ form.addEventListener('submit', async e => {
     return;
   }
 
-  const tokenForRequest = captchaToken;
-  const tokenValidUntil = captchaValidUntil;
   submitting = true;
   breakfastOption.disabled = true;
   submitButton.disabled = true;
@@ -902,10 +663,6 @@ form.addEventListener('submit', async e => {
 const accessToken =
   sessionData.session?.access_token;
 
-    if (Date.now() >= tokenValidUntil) {
-      setCaptchaState('Verifikasi kedaluwarsa. Tunggu verifikasi baru atau kirim detail reservasi melalui admin.', true);
-      return;
-    }
     const response = await fetch(
       `${SUPABASE_URL}/functions/v1/public-booking`,
       {
@@ -926,8 +683,7 @@ headers: {
           check_in: result.start.toISOString(),
           expected_price: expectedPrice,
           breakfast,
-          notes: notes,
-          turnstile_token: tokenForRequest
+          notes: notes
         })
       }
     );
@@ -939,16 +695,11 @@ headers: {
     }
 
     if (!response.ok || !data.success) {
-      if (response.status === 403 && /verifikasi keamanan/i.test(data.message || '')) {
-        setCaptchaState('Verifikasi perlu diperbarui. Data reservasi tetap tersimpan pada formulir. Silakan coba lagi.', true);
-      } else {
-        showNotice(data.message || 'Reservasi gagal diproses.');
-      }
+      showNotice(data.message || 'Reservasi gagal diproses.');
       return;
     }
 
     submitted = true;
-    setCaptchaState();
 
     showNotice(
       'RESERVASI BERHASIL DIAJUKAN\n\n' +
@@ -985,7 +736,6 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
   } catch {
 
     submitted = true;
-    setCaptchaState();
 
     showNotice(
       'Status reservasi belum dapat dipastikan. ' +
@@ -998,7 +748,6 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
   } finally {
 
     submitting = false;
-    clearCaptchaToken();
 
     if (!submitted) {
       breakfastOption.disabled = false;
@@ -1006,12 +755,6 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
       submitButton.textContent =
         'Ajukan Reservasi';
 
-      if (widgetId !== null) {
-        try {
-          window.turnstile.reset(widgetId);
-          startCaptchaWatchdog();
-        } catch { retryCaptcha(); }
-      }
     }
 
     updateSummary();
@@ -1086,7 +829,6 @@ bookingClient.auth.onAuthStateChange(() => {
   }, 0);
 });
 loadPricing();
-initCaptcha();
 updateSummary();
 initOwnerTest();
 /* WEBSITE GALLERY INTEGRATION — Luxury catalog */
