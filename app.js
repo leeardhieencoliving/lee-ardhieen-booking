@@ -71,7 +71,11 @@ const $ = id => document.getElementById(id);
 
 let packages = {};
 let captchaToken = '';
+let captchaValidUntil = 0;
 let widgetId = null;
+let captchaInitTimer = null;
+let captchaErrorCount = 0;
+let captchaWatchdogTimer = null;
 let submitting = false;
 let submitted = false;
 let currentQuote = null;
@@ -162,7 +166,81 @@ const captchaBox = document.createElement('div');
 captchaBox.id = 'bookingCaptcha';
 captchaBox.style.margin = '16px 0';
 
+const captchaWidget = document.createElement('div');
+const captchaStatus = document.createElement('p');
+captchaStatus.setAttribute('role', 'status');
+captchaStatus.style.cssText = 'margin:8px 0;color:#B45309;font-size:.85rem';
+captchaStatus.hidden = true;
+const captchaActions = document.createElement('div');
+captchaActions.style.cssText = 'display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px';
+const captchaRetry = document.createElement('button');
+captchaRetry.type = 'button';
+captchaRetry.textContent = 'Coba verifikasi lagi';
+captchaRetry.style.cssText = 'font:inherit;font-size:.82rem;color:inherit;background:transparent;border:1px solid #b89b6b;border-radius:6px;padding:9px 12px;cursor:pointer';
+const captchaHelp = document.createElement('a');
+captchaHelp.href = 'https://wa.me/' + WA_NUMBER;
+captchaHelp.target = '_blank';
+captchaHelp.rel = 'noopener noreferrer';
+captchaHelp.textContent = 'Hubungi admin WhatsApp';
+captchaHelp.style.cssText = 'font-size:.82rem;text-decoration:underline;color:inherit';
+captchaActions.append(captchaRetry, captchaHelp);
+captchaBox.append(captchaWidget, captchaStatus, captchaActions);
 submitButton.before(captchaBox);
+
+function syncSubmitAvailability() {
+  submitButton.disabled = submitting || submitted || quoteLoading ||
+    !currentQuote || !captchaToken || Date.now() >= captchaValidUntil;
+}
+
+function setCaptchaState(message = '', canRetry = false) {
+  captchaStatus.textContent = message;
+  captchaStatus.hidden = !message;
+  captchaActions.style.display = canRetry ? 'flex' : 'none';
+}
+
+function clearCaptchaToken() {
+  captchaToken = '';
+  captchaValidUntil = 0;
+  syncSubmitAvailability();
+}
+
+function startCaptchaWatchdog() {
+  clearTimeout(captchaWatchdogTimer);
+  captchaWatchdogTimer = setTimeout(() => {
+    if (!captchaToken && !submitted && !submitting) {
+      setCaptchaState('Verifikasi membutuhkan waktu lebih lama. Coba ulangi atau hubungi admin.', true);
+    }
+  }, 20000);
+}
+
+function retryCaptcha() {
+  if (submitting || submitted) return;
+  clearCaptchaToken();
+  captchaErrorCount = 0;
+  setCaptchaState('Memuat ulang verifikasi keamanan…', true);
+  startCaptchaWatchdog();
+  if (window.turnstile && widgetId !== null) {
+    try {
+      window.turnstile.reset(widgetId);
+      return;
+    } catch {
+      try { window.turnstile.remove(widgetId); } catch {}
+      widgetId = null;
+      captchaWidget.replaceChildren();
+    }
+  }
+  if (!window.turnstile) {
+    // A blocked or interrupted script load can be retried without losing form data.
+    document.querySelector('script[src*="challenges.cloudflare.com/turnstile/v0/api.js"]')?.remove();
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    document.head.append(script);
+  }
+  clearTimeout(captchaInitTimer);
+  initCaptcha();
+}
+captchaRetry.addEventListener('click', retryCaptcha);
 
 const notice = document.createElement('p');
 notice.style.whiteSpace = 'pre-line';
@@ -579,63 +657,82 @@ function getTimes() {
 
       quoteLoading = false;
 
-      submitButton.disabled =
-        submitting ||
-        submitted ||
-        !currentQuote ||
-        !captchaToken;
+      syncSubmitAvailability();
 
     }
   }
 } 
 
 function initCaptcha(attempt = 0) {
-
-  if (!window.turnstile) {
-
+  if (submitted || widgetId !== null) return;
+  if (!window.turnstile || typeof window.turnstile.render !== 'function') {
     if (attempt >= 60) {
-      showNotice(
-        'Verifikasi keamanan gagal dimuat. Muat ulang halaman.'
-      );
+      clearCaptchaToken();
+      setCaptchaState('Verifikasi keamanan belum dapat dimuat. Coba ulangi tanpa mengisi data kembali, atau hubungi admin melalui WhatsApp.', true);
       return;
     }
-
-    setTimeout(
-      () => initCaptcha(attempt + 1),
-      500
-    );
-
+    if (attempt === 0) setCaptchaState('Memuat verifikasi keamanan…');
+    captchaInitTimer = setTimeout(() => initCaptcha(attempt + 1), 500);
     return;
   }
 
-  if (widgetId !== null) return;
-
-  widgetId = window.turnstile.render(
-    captchaBox,
-    {
+  setCaptchaState();
+  startCaptchaWatchdog();
+  try {
+    widgetId = window.turnstile.render(captchaWidget, {
       sitekey: SITE_KEY,
       action: 'booking',
       theme: 'auto',
-
+      language: 'id',
+      size: captchaBox.clientWidth < 300 ? 'compact' : 'flexible',
+      retry: 'auto',
+      'retry-interval': 8000,
+      'refresh-expired': 'auto',
+      'refresh-timeout': 'auto',
       callback: token => {
+        if (submitting || submitted) return;
+        clearTimeout(captchaWatchdogTimer);
         captchaToken = token;
-        updateSummary();
+        // Refresh before the five-minute server expiry to avoid stale tokens.
+        captchaValidUntil = Date.now() + 280000;
+        captchaErrorCount = 0;
+        setCaptchaState();
+        syncSubmitAvailability();
       },
-
       'expired-callback': () => {
-        captchaToken = '';
-        updateSummary();
+        if (submitted) return;
+        clearCaptchaToken();
+        if (!submitting) setCaptchaState('Verifikasi kedaluwarsa. Memperbarui otomatis…', true);
       },
-
-      'error-callback': () => {
-        captchaToken = '';
-        showNotice(
-          'Verifikasi keamanan gagal. Silakan ulangi.'
+      'timeout-callback': () => {
+        if (submitted) return;
+        clearCaptchaToken();
+        if (!submitting) setCaptchaState('Verifikasi belum selesai. Coba ulangi atau hubungi admin.', true);
+      },
+      'error-callback': code => {
+        if (submitted) return true;
+        clearCaptchaToken();
+        captchaErrorCount += 1;
+        // Log only Cloudflare's error code, never a token or guest data.
+        console.warn('Booking Turnstile error:', String(code || 'unknown'));
+        if (!submitting) setCaptchaState(
+          captchaErrorCount === 1
+            ? 'Verifikasi terganggu. Mencoba ulang otomatis…'
+            : 'Verifikasi belum berhasil. Coba ulangi atau lanjut melalui admin WhatsApp.',
+          true
         );
-        updateSummary();
+        return false;
+      },
+      'unsupported-callback': () => {
+        clearCaptchaToken();
+        setCaptchaState('Browser tidak mendukung verifikasi keamanan. Coba browser terbaru atau hubungi admin.', true);
       }
-    }
-  );
+    });
+  } catch {
+    clearTimeout(captchaWatchdogTimer);
+    clearCaptchaToken();
+    setCaptchaState('Verifikasi keamanan gagal dimuat. Coba ulangi atau hubungi admin.', true);
+  }
 }
 
 [
@@ -665,10 +762,8 @@ form.addEventListener('submit', async e => {
     return;
   }
 
-  if (!captchaToken) {
-    showNotice(
-      'Selesaikan verifikasi keamanan.'
-    );
+  if (!captchaToken || Date.now() >= captchaValidUntil) {
+    retryCaptcha();
     return;
   }
   if (
@@ -715,6 +810,7 @@ form.addEventListener('submit', async e => {
     return;
   }
 
+  const tokenForRequest = captchaToken;
   submitting = true;
   breakfastOption.disabled = true;
   submitButton.disabled = true;
@@ -748,7 +844,7 @@ headers: {
           expected_price: expectedPrice,
           breakfast,
           notes: notes,
-          turnstile_token: captchaToken
+          turnstile_token: tokenForRequest
         })
       }
     );
@@ -760,10 +856,11 @@ headers: {
     }
 
     if (!response.ok || !data.success) {
-      showNotice(
-        data.message ||
-        'Reservasi gagal diproses.'
-      );
+      if (response.status === 403 && /verifikasi keamanan/i.test(data.message || '')) {
+        setCaptchaState('Verifikasi perlu diperbarui. Data reservasi tetap tersimpan pada formulir. Silakan coba lagi.', true);
+      } else {
+        showNotice(data.message || 'Reservasi gagal diproses.');
+      }
       return;
     }
 
@@ -816,7 +913,7 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
   } finally {
 
     submitting = false;
-    captchaToken = '';
+    clearCaptchaToken();
 
     if (!submitted) {
       breakfastOption.disabled = false;
@@ -825,7 +922,10 @@ notice.after(contact, createTransferInstructions(data.booking_code, expectedPric
         'Ajukan Reservasi';
 
       if (widgetId !== null) {
-        window.turnstile.reset(widgetId);
+        try {
+          window.turnstile.reset(widgetId);
+          startCaptchaWatchdog();
+        } catch { retryCaptcha(); }
       }
     }
 
